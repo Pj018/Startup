@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadmap - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a>
+            <a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/founder/roadmap}" class="nav-link active"><span class="icon">🗺️</span>Roadmap</a>
+                <a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal Services</a>
+                <a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a>
+                <a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div>
+                <a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a>
+                <a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a>
+                <a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Hire Experts</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>🗺️ Startup Roadmap</h1><p class="subtitle">Your personalized business roadmap</p></div>
+            <form th:action="@{/founder/roadmap/generate}" method="post"><button type="submit" class="btn btn-primary">🔄 Generate Roadmap</button></form></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div th:if="${error}" class="alert alert-error">❌ <span th:text="${error}"></span></div>
+        <div th:if="${profile == null}" class="card" style="text-align:center;padding:60px">
+            <h3 style="margin-bottom:12px">📝 Complete Your Profile First</h3>
+            <p style="color:var(--text-muted);margin-bottom:20px">Set up your startup profile to generate a personalized roadmap</p>
+            <a th:href="@{/founder/profile}" class="btn btn-primary">Go to Profile</a></div>
+        <div th:if="${roadmaps != null}" th:each="roadmap : ${roadmaps}" class="card">
+            <div class="card-header"><h3 th:text="${roadmap.title}">Roadmap</h3>
+                <span class="badge badge-purple" th:text="${roadmap.steps.size() + ' steps'}">Steps</span></div>
+            <div class="roadmap-steps">
+                <div th:each="step : ${roadmap.steps}" class="step-item"
+                     th:classappend="${step.status.name() == 'COMPLETED' ? 'completed' : step.status.name() == 'IN_PROGRESS' ? 'in-progress' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+                        <div><div class="step-title" th:text="${step.title}">Step</div>
+                            <div class="step-desc" th:text="${step.description}">Description</div></div>
+                        <form th:action="@{'/founder/roadmap/step/' + ${step.id} + '/update'}" method="post" style="display:flex;gap:8px;align-items:center">
+                            <select name="status" class="form-control" style="width:auto;padding:6px 30px 6px 10px;font-size:0.8rem">
+                                <option value="PENDING" th:selected="${step.status.name() == 'PENDING'}">Pending</option>
+                                <option value="IN_PROGRESS" th:selected="${step.status.name() == 'IN_PROGRESS'}">In Progress</option>
+                                <option value="COMPLETED" th:selected="${step.status.name() == 'COMPLETED'}">Completed</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-secondary">Update</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${roadmaps == null || roadmaps.isEmpty()}" class="card" style="text-align:center;padding:60px">
+            <h3 style="margin-bottom:12px">🗺️ No Roadmap Yet</h3>
+            <p style="color:var(--text-muted)">Click "Generate Roadmap" to create your personalized business roadmap</p></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

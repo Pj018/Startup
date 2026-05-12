@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookmarks - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Learner Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/learner/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Learn</div>
+                <a th:href="@{/learner/learning}" class="nav-link"><span class="icon">📚</span>Learning Center</a>
+                <a th:href="@{/learner/bookmarks}" class="nav-link active"><span class="icon">🔖</span>Bookmarks</a>
+                <a th:href="@{/learner/community}" class="nav-link"><span class="icon">💬</span>Community</a>
+                <a th:href="@{/learner/tools}" class="nav-link"><span class="icon">🧰</span>Startup Tools</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>🔖 My Bookmarks</h1><p class="subtitle">Your saved learning resources</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="grid-3">
+            <div th:each="bm : ${bookmarks}" class="tool-card" style="text-align:left">
+                <h4 th:text="${bm.learningResource.title}" style="margin-bottom:8px">Title</h4>
+                <span class="badge badge-purple" th:text="${bm.learningResource.category}" style="margin-bottom:8px">Cat</span>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px" th:text="${bm.learningResource.description}">Desc</p>
+                <div style="display:flex;gap:8px">
+                    <a th:if="${bm.learningResource.url}" th:href="${bm.learningResource.url}" target="_blank" class="btn btn-sm btn-primary">Open</a>
+                    <form th:action="@{'/learner/bookmark/remove/' + ${bm.id}}" method="post"><button type="submit" class="btn btn-sm btn-danger">Remove</button></form>
+                </div>
+            </div>
+        </div>
+        <div th:if="${bookmarks == null || bookmarks.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>🔖 No Bookmarks Yet</h3><p style="color:var(--text-muted);margin-top:8px">Browse the <a th:href="@{/learner/learning}" style="color:var(--primary-light)">Learning Center</a> and save resources</p></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

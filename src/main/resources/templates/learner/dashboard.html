@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learner Dashboard - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Learner Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/learner/dashboard}" class="nav-link active"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Learn</div>
+                <a th:href="@{/learner/learning}" class="nav-link"><span class="icon">📚</span>Learning Center</a>
+                <a th:href="@{/learner/bookmarks}" class="nav-link"><span class="icon">🔖</span>Bookmarks</a>
+                <a th:href="@{/learner/community}" class="nav-link"><span class="icon">💬</span>Community</a>
+                <a th:href="@{/learner/tools}" class="nav-link"><span class="icon">🧰</span>Startup Tools</a></div>
+            <div class="nav-section"><div class="nav-section-title">Grow</div>
+                <form th:action="@{/learner/upgrade}" method="post" style="margin:0">
+                    <button type="submit" class="nav-link" style="width:100%;background:none;border:none;cursor:pointer;text-align:left;color:var(--accent);font-family:inherit;font-size:inherit">
+                        <span class="icon">🚀</span>Upgrade to Founder</button></form></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div th:replace="~{layout/fragments :: dashboard-navbar('Learner Dashboard')}"></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple">📚</div><div class="stat-value" th:text="${totalResources}">0</div><div class="stat-label">Learning Resources</div></div>
+            <div class="stat-card">
+                <div class="stat-icon green">🎯</div>
+                <div class="stat-value"><span th:text="${progressPercentage}">0</span>%</div>
+                <div class="stat-label">Idea Validation Progress</div>
+                <div style="width:100%; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; margin-top:10px; overflow:hidden">
+                    <div th:style="'width:' + ${progressPercentage} + '%; height:100%; background:var(--success)'"></div>
+                </div>
+            </div>
+            <div class="stat-card"><div class="stat-icon pink">💬</div><div class="stat-value" th:text="${recentPosts != null ? recentPosts.size() : 0}">0</div><div class="stat-label">Community Posts</div></div>
+        </div>
+        
+        <div class="grid-2">
+            <!-- Next Steps -->
+            <div class="card">
+                <div class="card-header"><h3>🚩 Recommended Next Steps</h3></div>
+                <div class="next-steps-list">
+                    <div class="next-step-item" th:classappend="${progressPercentage > 0 ? 'completed' : ''}">
+                        <div class="step-check">✓</div>
+                        <div class="step-content"><h4>Complete SWOT Analysis</h4><p>Identify your strengths and threats</p></div>
+                    </div>
+                    <div class="next-step-item" th:classappend="${progressPercentage > 33 ? 'completed' : ''}">
+                        <div class="step-check">✓</div>
+                        <div class="step-content"><h4>Draft Business Model Canvas</h4><p>Define your core strategy</p></div>
+                    </div>
+                    <div class="next-step-item" th:classappend="${progressPercentage > 66 ? 'completed' : ''}">
+                        <div class="step-check">✓</div>
+                        <div class="step-content"><h4>Calculate Startup Costs</h4><p>Estimate your 6-month runway</p></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Daily Quote -->
+            <div class="card" style="background:var(--card-bg); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:40px">
+                <div style="font-size:2.5rem; margin-bottom:15px">💡</div>
+                <p style="font-style:italic; font-size:1.1rem; color:var(--text); line-height:1.6">"The best way to predict the future is to create it."</p>
+                <small style="margin-top:10px; color:var(--text-muted)">— Peter Drucker</small>
+            </div>
+        </div>
+        <!-- Featured Resources -->
+        <div class="card"><div class="card-header"><h3>⭐ Featured Resources</h3><a th:href="@{/learner/learning}" class="btn btn-sm btn-secondary">View All</a></div>
+            <div class="grid-3">
+                <div th:each="res : ${featuredResources}" class="tool-card">
+                    <div class="tool-icon" th:switch="${res.contentType}"><span th:case="'VIDEO'">🎬</span><span th:case="'ARTICLE'">📄</span><span th:case="'TEMPLATE'">📋</span><span th:case="*">📚</span></div>
+                    <h4 th:text="${res.title}">Title</h4><p th:text="${res.description}">Desc</p>
+                    <span class="badge badge-purple" th:text="${res.category}" style="margin-top:8px">Cat</span>
+                </div>
+            </div>
+            <p th:if="${featuredResources == null || featuredResources.isEmpty()}" style="text-align:center;color:var(--text-muted);padding:20px">No featured resources yet</p></div>
+        <!-- Quick Links -->
+        <div class="card"><div class="card-header"><h3>⚡ Quick Actions</h3></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <a th:href="@{/learner/learning}" class="btn btn-primary">📚 Browse Resources</a>
+                <a th:href="@{/learner/community}" class="btn btn-secondary">💬 Join Discussions</a>
+                <a th:href="@{/learner/tools}" class="btn btn-secondary">🧰 Startup Tools</a>
+                <a th:href="@{/learner/bookmarks}" class="btn btn-secondary">🔖 My Bookmarks</a></div></div>
+        <!-- Upgrade Banner -->
+        <div class="card" style="background:linear-gradient(135deg,rgba(108,92,231,0.15),rgba(253,121,168,0.1));border-color:var(--primary)">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+                <div><h3>🚀 Ready to Launch Your Startup?</h3><p style="color:var(--text-muted);margin-top:4px">Upgrade to a Founder account and access all business tools</p></div>
+                <form th:action="@{/learner/upgrade}" method="post"><button type="submit" class="btn btn-primary btn-lg">Upgrade Now</button></form></div></div>
+        <footer th:replace="~{layout/fragments :: footer}"></footer>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

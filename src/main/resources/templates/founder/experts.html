@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hire Experts - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a><a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal</a><a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a><a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div><a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a><a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a><a th:href="@{/founder/experts}" class="nav-link active"><span class="icon">👨‍💼</span>Experts</a><a th:href="@{/founder/orders}" class="nav-link"><span class="icon">📦</span>My Orders</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>👨‍💼 Hire Expert Partners</h1><p class="subtitle">Find verified lawyers, accountants, developers & marketers</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+            <a th:href="@{/founder/experts}" class="btn" th:classappend="${selectedCategory==null?'btn-primary':'btn-secondary'}">All</a>
+            <a th:href="@{/founder/experts(category='LEGAL')}" class="btn" th:classappend="${selectedCategory=='LEGAL'?'btn-primary':'btn-secondary'}">⚖️ Legal</a>
+            <a th:href="@{/founder/experts(category='ACCOUNTING')}" class="btn" th:classappend="${selectedCategory=='ACCOUNTING'?'btn-primary':'btn-secondary'}">📊 Accounting</a>
+            <a th:href="@{/founder/experts(category='DEVELOPMENT')}" class="btn" th:classappend="${selectedCategory=='DEVELOPMENT'?'btn-primary':'btn-secondary'}">💻 Development</a>
+            <a th:href="@{/founder/experts(category='MARKETING')}" class="btn" th:classappend="${selectedCategory=='MARKETING'?'btn-primary':'btn-secondary'}">📢 Marketing</a>
+            <a th:href="@{/founder/experts(category='DESIGN')}" class="btn" th:classappend="${selectedCategory=='DESIGN'?'btn-primary':'btn-secondary'}">🎨 Design</a>
+        </div>
+        <div class="grid-3">
+            <div th:each="v : ${vendors}" class="vendor-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <h4 th:text="${v.businessName}">Name</h4>
+                    <span class="badge badge-success">✅ Verified</span>
+                </div>
+                <div class="category" th:text="${v.serviceCategory}">Category</div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:12px" th:text="${v.description != null ? v.description : 'No description'}">Desc</p>
+                <div th:if="${v.experience}" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px">📅 Experience: <span th:text="${v.experience}">Exp</span></div>
+                <div th:if="${v.location}" style="font-size:0.8rem;color:var(--text-muted);margin-bottom:8px">📍 <span th:text="${v.location}">Location</span></div>
+                <div class="rating" th:if="${v.totalReviews > 0}">⭐ <span th:text="${v.averageRating}">0</span>/5 (<span th:text="${v.totalReviews}">0</span> reviews)</div>
+                <div style="font-size:0.8rem;font-weight:600;margin-top:8px" th:text="'👤 ' + ${v.user.fullName}">Owner</div>
+                
+                <!-- Services Section -->
+                <div style="margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px">
+                    <h5 style="font-size:0.9rem; margin-bottom:12px; color:var(--text-muted)">Available Services:</h5>
+                    <div th:each="s : ${v.services}" th:if="${s.active}" style="background:rgba(255,255,255,0.03); border-radius:8px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center">
+                        <div>
+                            <div style="font-weight:600; font-size:0.9rem" th:text="${s.title}">Service Title</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted)" th:text="${s.deliveryTime}">Delivery Time</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div style="font-weight:700; color:var(--primary); font-size:1rem" th:text="'$' + ${s.price}">$0</div>
+                            <div th:if="${activeServiceIds.contains(s.id)}" class="badge badge-success" style="margin-top:5px; display:inline-block">Already Hired</div>
+                            <button th:unless="${activeServiceIds.contains(s.id)}" class="btn btn-sm" style="padding:4px 12px; font-size:0.75rem; margin-top:5px" 
+                                    th:attr="data-id=${s.id},data-title=${s.title}"
+                                    onclick="handleHireClick(this)">Hire Now</button>
+                        </div>
+                    </div>
+                    <div th:if="${v.services == null || v.services.isEmpty()}" style="font-size:0.8rem; color:var(--text-muted); font-style:italic">No services listed yet.</div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${vendors == null || vendors.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>👨‍💼 No Verified Experts Yet</h3><p style="color:var(--text-muted);margin-top:8px">Vendors are being verified by the admin</p></div>
+    </main>
+</div>
+
+<!-- Hire Modal -->
+<div id="hireModal" class="modal">
+    <div class="modal-content" style="max-width:500px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <h3 id="modalServiceTitle">Hire Expert</h3>
+            <span class="close" onclick="closeHireModal()">&#215;</span>
+        </div>
+        <form th:action="@{/founder/order/create}" method="post">
+            <input type="hidden" name="serviceListingId" id="modalServiceId">
+            <div class="form-group">
+                <label>Tell the expert what you need:</label>
+                <textarea name="requirements" class="form-control" rows="5" placeholder="Describe your project requirements, goals, and timeline..." required></textarea>
+            </div>
+            <div style="margin-top:20px; display:flex; gap:10px">
+                <button type="submit" class="btn btn-primary" style="flex:1">Confirm Order</button>
+                <button type="button" class="btn btn-secondary" onclick="closeHireModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); }
+    .modal-content { background: var(--card-bg); margin: 10% auto; padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); position: relative; }
+    .close { color: var(--text-muted); float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+    .close:hover { color: white; }
+    .btn-sm { background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-sm:hover { background: var(--primary-hover); }
+</style>
+
+<script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}
+    
+    function handleHireClick(btn) {
+        const id = btn.getAttribute('data-id');
+        const title = btn.getAttribute('data-title');
+        openHireModal(id, title);
+    }
+    
+    function openHireModal(serviceId, serviceTitle) {
+        document.getElementById('modalServiceId').value = serviceId;
+        document.getElementById('modalServiceTitle').innerText = 'Hire for: ' + serviceTitle;
+        document.getElementById('hireModal').style.display = 'block';
+    }
+    
+    function closeHireModal() {
+        document.getElementById('hireModal').style.display = 'none';
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('hireModal')) {
+            closeHireModal();
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="common-head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - StartupHub'">StartupHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Global Navbar (Landing Page) -->
+<nav th:fragment="navbar" class="landing-nav" style="position: sticky; top: 0; background: rgba(10, 10, 20, 0.9); z-index:1000; padding: 0 5%;">
+    <div style="display:flex; align-items:center; gap:12px;">
+        <a th:href="@{/}" style="text-decoration:none; display:flex; align-items:center; gap:12px; color:inherit;">
+            <div class="logo">S</div>
+            <h2 style="margin:0; font-size:1.4rem;">StartupHub</h2>
+        </a>
+    </div>
+    
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()" style="display:none; background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">☰</button>
+
+    <div class="nav-links-container" style="display:flex; gap:24px; align-items:center;">
+        <a th:href="@{/#features}" class="nav-link" style="padding:0; opacity:0.8; font-size:0.95rem;">Features</a>
+        
+        <div sec:authorize="isAuthenticated()" style="display:flex; gap:20px; align-items:center;" class="auth-links">
+            <a sec:authorize="hasRole('FOUNDER')" th:href="@{/founder/dashboard}" class="btn btn-sm btn-secondary">Dashboard</a>
+            <a sec:authorize="hasRole('LEARNER')" th:href="@{/learner/dashboard}" class="btn btn-sm btn-secondary">Dashboard</a>
+            <a sec:authorize="hasRole('VENDOR')" th:href="@{/vendor/dashboard}" class="btn btn-sm btn-secondary">Dashboard</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-sm btn-secondary">Admin</a>
+            
+            <a th:href="@{/auth/logout}" class="nav-link logout-link" style="padding:0; color:var(--danger); font-size:0.9rem;">Logout</a>
+        </div>
+        
+        <div sec:authorize="!isAuthenticated()" style="display:flex; gap:16px;" class="auth-links">
+            <a th:href="@{/auth/login}" class="btn btn-secondary">Login</a>
+            <a th:href="@{/auth/register}" class="btn btn-primary">Get Started</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const container = document.querySelector('.nav-links-container');
+            container.classList.toggle('active');
+            const btn = document.querySelector('.mobile-menu-btn');
+            btn.textContent = container.classList.contains('active') ? '✕' : '☰';
+        }
+    </script>
+</nav>
+
+<!-- Dashboard Navbar Fragment (Top Bar) -->
+<div th:fragment="dashboard-navbar(title)" class="top-bar" style="margin-bottom:30px; border-bottom: 1px solid var(--border); padding-bottom:20px;">
+    <div>
+        <h1 th:text="${title}">Dashboard</h1>
+        <p class="subtitle" th:if="${profile}" th:text="'Active Workspace: ' + ${profile instanceof T(com.model.StartupProfile) ? profile.startupName : profile.businessName}"></p>
+    </div>
+    <div style="display:flex; gap:24px; align-items:center;">
+        <div class="user-info" style="margin:0; border-left:1px solid var(--border); padding-left:24px;">
+            <div class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</div>
+            <div style="text-align:left">
+                <div style="font-weight:600;font-size:0.9rem" sec:authentication="name">User Name</div>
+                <div style="font-size:0.75rem;color:var(--text-muted)" sec:authentication="principal.authorities[0]">Role</div>
+            </div>
+        </div>
+        <a th:href="@{/auth/logout}" class="btn btn-sm btn-secondary" style="border-color:var(--border)">Logout</a>
+    </div>
+</div>
+
+<!-- Footer Fragment -->
+<footer th:fragment="footer" style="padding: 60px 5%; border-top: 1px solid var(--border); background: var(--bg); margin-top:80px;">
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px;">
+        <div>
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                <div class="logo">S</div>
+                <h2 style="margin:0;">StartupHub</h2>
+            </div>
+            <p style="color:var(--text-muted); max-width:300px;">Empowering entrepreneurs to build the future through a connected ecosystem.</p>
+        </div>
+        <div>
+            <h4 style="margin-bottom:20px;">Resources</h4>
+            <a th:href="@{/learner/learning}" style="display:block; color:var(--text-muted); text-decoration:none; margin-bottom:10px; font-size:0.9rem;">Learning Hub</a>
+            <a th:href="@{/founder/experts}" style="display:block; color:var(--text-muted); text-decoration:none; margin-bottom:10px; font-size:0.9rem;">Expert Network</a>
+            <a th:href="@{/founder/resources}" style="display:block; color:var(--text-muted); text-decoration:none; margin-bottom:10px; font-size:0.9rem;">Local Resources</a>
+        </div>
+        <div>
+            <h4 style="margin-bottom:20px;">Support</h4>
+            <a href="#" style="display:block; color:var(--text-muted); text-decoration:none; margin-bottom:10px; font-size:0.9rem;">Help Center</a>
+            <a href="#" style="display:block; color:var(--text-muted); text-decoration:none; margin-bottom:10px; font-size:0.9rem;">Privacy Policy</a>
+            <a href="#" style="display:block; color:var(--text-muted); text-decoration:none; margin-bottom:10px; font-size:0.9rem;">Terms of Service</a>
+        </div>
+    </div>
+    <div style="margin-top:60px; padding-top:40px; border-top: 1px solid var(--border); text-align:center; color:var(--text-muted); font-size:0.8rem;">
+        &copy; 2026 StartupHub. All rights reserved.
+    </div>
+</footer>
+
+</body>
+</html>

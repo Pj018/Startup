@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice - StartupHub</title>
+    <style>
+        :root { --primary: #7c3aed; --text: #1f2937; --text-muted: #6b7280; }
+        body { font-family: 'Inter', system-ui, sans-serif; color: var(--text); line-height: 1.5; margin: 0; padding: 40px; background: white; }
+        .invoice-box { max-width: 800px; margin: auto; }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #f3f4f6; padding-bottom: 20px; margin-bottom: 40px; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--primary); }
+        .info { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .info-block h4 { text-transform: uppercase; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.05em; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 40px; }
+        th { text-align: left; background: #f9fafb; padding: 12px; border-bottom: 2px solid #f3f4f6; font-size: 14px; }
+        td { padding: 12px; border-bottom: 1px solid #f3f4f6; font-size: 14px; }
+        .total-section { margin-left: auto; width: 250px; }
+        .total-row { display: flex; justify-content: space-between; padding: 8px 0; }
+        .grand-total { border-top: 2px solid var(--primary); margin-top: 8px; padding-top: 12px; font-weight: 800; font-size: 18px; color: var(--primary); }
+        .footer { text-align: center; margin-top: 60px; color: var(--text-muted); font-size: 12px; border-top: 1px solid #f3f4f6; padding-top: 20px; }
+        @media print { 
+            body { padding: 0; }
+            .no-print { display: none; }
+        }
+        .btn { display: inline-block; padding: 10px 20px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="margin-bottom: 20px; text-align: right;">
+        <button onclick="window.print()" class="btn">🖨️ Print / Download PDF</button>
+        <a th:href="@{/founder/orders}" style="color:var(--text-muted); margin-left: 20px; text-decoration: none;">← Back to Orders</a>
+    </div>
+
+    <div class="invoice-box">
+        <div class="header">
+            <div>
+                <div class="logo">StartupHub</div>
+                <p style="color:var(--text-muted); margin-top:5px">Building the future, together.</p>
+            </div>
+            <div style="text-align: right">
+                <h1 style="margin:0; color:var(--primary)">INVOICE</h1>
+                <p th:text="'#' + ${order.id}" style="margin:5px 0; font-weight:600">#12345</p>
+                <p th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}" style="color:var(--text-muted)">Date</p>
+            </div>
+        </div>
+
+        <div class="info">
+            <div class="info-block">
+                <h4>Bill From</h4>
+                <div style="font-weight:700" th:text="${order.serviceListing.vendorProfile.businessName}">Vendor Business</div>
+                <div th:text="${order.vendor.fullName}">Vendor Name</div>
+                <div th:text="${order.vendor.email}">vendor@example.com</div>
+            </div>
+            <div class="info-block" style="text-align: right">
+                <h4>Bill To</h4>
+                <div style="font-weight:700" th:text="${order.founder.fullName}">Founder Name</div>
+                <div th:text="${order.founder.email}">founder@example.com</div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th style="text-align: right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div style="font-weight:600" th:text="${order.serviceListing.title}">Service Title</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px" th:text="${order.requirements}">Requirements</div>
+                    </td>
+                    <td style="text-align: right; font-weight:600" th:text="'$' + ${order.serviceListing.price}">$0.00</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            <div class="total-row">
+                <span style="color:var(--text-muted)">Subtotal</span>
+                <span th:text="'$' + ${order.serviceListing.price}">$0.00</span>
+            </div>
+            <div class="total-row">
+                <span style="color:var(--text-muted)">Tax (0%)</span>
+                <span>$0.00</span>
+            </div>
+            <div class="total-row grand-total">
+                <span>Total Paid</span>
+                <span th:text="'$' + ${order.serviceListing.price}">$0.00</span>
+            </div>
+        </div>
+
+        <div style="margin-top:40px; padding:20px; background:#f0fdf4; border-radius:12px; border:1px solid #bbf7d0; text-align:center; color:#166534">
+            ✅ Payment Received via Razorpay on <span th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}">Date</span>
+        </div>
+
+        <div class="footer">
+            <p>Thank you for choosing StartupHub. If you have any questions, please contact our support team.</p>
+            <p>&copy; 2026 StartupHub Platform. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

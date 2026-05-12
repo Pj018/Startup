@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Admin Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link active"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Management</div>
+                <a th:href="@{/admin/users}" class="nav-link"><span class="icon">👥</span>Users</a>
+                <a th:href="@{/admin/vendors}" class="nav-link"><span class="icon">✅</span>Vendor Verification</a>
+                <a th:href="@{/admin/legal}" class="nav-link"><span class="icon">⚖️</span>Legal Requests</a>
+                <a th:href="@{/admin/content}" class="nav-link"><span class="icon">📝</span>Content Moderation</a>
+                <a th:href="@{/admin/tickets}" class="nav-link"><span class="icon">🎫</span>Support Tickets</a>
+                <a th:href="@{/admin/resources}" class="nav-link"><span class="icon">📚</span>Resources</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div th:replace="~{layout/fragments :: dashboard-navbar('Admin Dashboard')}"></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple">🏢</div><div class="stat-value" th:text="${totalFounders}">0</div><div class="stat-label">Total Founders</div></div>
+            <div class="stat-card"><div class="stat-icon teal">📚</div><div class="stat-value" th:text="${totalLearners}">0</div><div class="stat-label">Total Learners</div></div>
+            <div class="stat-card"><div class="stat-icon pink">🛠️</div><div class="stat-value" th:text="${totalVendors}">0</div><div class="stat-label">Total Vendors</div></div>
+            <div class="stat-card"><div class="stat-icon orange">⏳</div><div class="stat-value" th:text="${pendingVendors}">0</div><div class="stat-label">Pending Verification</div></div>
+            <div class="stat-card"><div class="stat-icon green">🎫</div><div class="stat-value" th:text="${openTickets}">0</div><div class="stat-label">Open Tickets</div></div>
+            <div class="stat-card"><div class="stat-icon blue">💬</div><div class="stat-value" th:text="${totalPosts}">0</div><div class="stat-label">Forum Posts</div></div>
+        </div>
+        <div class="card"><div class="card-header"><h3>⚡ Quick Actions</h3></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <a th:href="@{/admin/vendors}" class="btn btn-primary">✅ Verify Vendors</a>
+                <a th:href="@{/admin/users}" class="btn btn-secondary">👥 Manage Users</a>
+                <a th:href="@{/admin/tickets}" class="btn btn-secondary">🎫 View Tickets</a>
+                <a th:href="@{/admin/content}" class="btn btn-secondary">📝 Moderate Content</a>
+                <a th:href="@{/admin/resources}" class="btn btn-secondary">📚 Manage Resources</a></div></div>
+        <div class="grid-2">
+            <div class="card">
+                <h3 style="margin-bottom:16px">💰 Revenue Growth</h3>
+                <canvas id="revenueChart" height="200"></canvas>
+            </div>
+            <div class="card">
+                <h3 style="margin-bottom:16px">📊 Resource Stats</h3>
+                <div style="padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span>📚 Learning Resources</span><span style="font-weight:700" th:text="${totalResources}">0</span></div>
+                <div style="padding:12px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span>💬 Forum Posts</span><span style="font-weight:700" th:text="${totalPosts}">0</span></div>
+                <div style="padding:12px 0;display:flex;justify-content:space-between"><span>🎫 Open Tickets</span><span style="font-weight:700;color:var(--warning)" th:text="${openTickets}">0</span></div></div>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            fetch('/api/admin/stats/growth')
+                .then(res => res.json())
+                .then(data => {
+                    const ctx = document.getElementById('revenueChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels,
+                            datasets: [{
+                                label: 'Revenue (₹)',
+                                data: data.revenue,
+                                borderColor: '#6C5CE7',
+                                backgroundColor: 'rgba(108,92,231,0.1)',
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { display: false } },
+                            scales: { 
+                                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                                x: { grid: { display: false } }
+                            }
+                        }
+                    });
+                });
+        </script>
+        <footer th:replace="~{layout/fragments :: footer}"></footer>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

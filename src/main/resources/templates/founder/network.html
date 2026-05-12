@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a><a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal</a><a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a><a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div><a th:href="@{/founder/network}" class="nav-link active"><span class="icon">🤝</span>Network</a><a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a><a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Experts</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>🤝 Peer Network</h1><p class="subtitle">Connect with fellow founders</p></div>
+            <button class="btn btn-primary" onclick="document.getElementById('postModal').classList.add('active')">✏️ New Post</button></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <!-- Forum Posts -->
+        <div th:each="post : ${posts}" class="forum-post">
+            <h4 th:text="${post.title}">Title</h4>
+            <div class="meta">👤 <span th:text="${post.user.fullName}">User</span> · <span class="badge badge-purple" th:text="${post.category}">Cat</span> · <span th:text="${#temporals.format(post.createdAt,'dd MMM yyyy HH:mm')}">Date</span></div>
+            <div class="content" th:text="${post.content}">Content</div>
+            <!-- Replies -->
+            <div th:each="reply : ${post.replies}" class="reply-item">
+                <div style="font-weight:600;font-size:0.85rem" th:text="${reply.user.fullName}">User</div>
+                <div style="font-size:0.85rem;margin-top:4px" th:text="${reply.content}">Reply</div>
+                <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px" th:text="${#temporals.format(reply.createdAt,'dd MMM yyyy HH:mm')}">Date</div>
+            </div>
+            <form th:action="@{'/founder/forum/reply/' + ${post.id}}" method="post" style="display:flex;gap:8px;margin-top:12px">
+                <input type="text" name="content" class="form-control" placeholder="Write a reply..." required style="flex:1">
+                <button type="submit" class="btn btn-sm btn-primary">Reply</button></form>
+        </div>
+        <div th:if="${posts == null || posts.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>💬 No Posts Yet</h3><p style="color:var(--text-muted);margin-top:8px">Start a discussion with fellow founders!</p></div>
+        <!-- Post Modal -->
+        <div class="modal-overlay" id="postModal"><div class="modal"><h3>✏️ Create Post</h3>
+            <form th:action="@{/founder/forum/post}" method="post">
+                <div class="form-group"><label>Title *</label><input type="text" name="title" class="form-control" required></div>
+                <div class="form-group"><label>Category</label><select name="category" class="form-control"><option value="GENERAL">General</option><option value="FUNDING">Funding</option><option value="MARKETING">Marketing</option><option value="LEGAL">Legal</option><option value="TECH">Technology</option><option value="IDEAS">Ideas</option></select></div>
+                <div class="form-group"><label>Content *</label><textarea name="content" class="form-control" required></textarea></div>
+                <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary">Post</button><button type="button" class="btn btn-secondary" onclick="document.getElementById('postModal').classList.remove('active')">Cancel</button></div></form></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

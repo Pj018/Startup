@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Services - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a>
+            <a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a>
+                <a th:href="@{/founder/legal}" class="nav-link active"><span class="icon">⚖️</span>Legal Services</a>
+                <a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a>
+                <a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div>
+                <a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a>
+                <a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a>
+                <a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Hire Experts</a>
+                <a th:href="@{/founder/orders}" class="nav-link"><span class="icon">📦</span>My Orders</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>⚖️ Legal Services</h1><p class="subtitle">Registration, compliance & legal assistance</p></div>
+            <button class="btn btn-primary" onclick="document.getElementById('legalModal').classList.add('active')">➕ New Request</button></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <!-- Service Cards -->
+        <div class="grid-3" style="margin-bottom:32px">
+            <div class="tool-card"><div class="tool-icon">📋</div><h4>GST Registration</h4><p>Register for Goods & Services Tax</p></div>
+            <div class="tool-card"><div class="tool-icon">🏭</div><h4>MSME Registration</h4><p>Udyam Registration for MSME benefits</p></div>
+            <div class="tool-card"><div class="tool-icon">🏢</div><h4>Company Incorporation</h4><p>Register Pvt Ltd, LLP, OPC</p></div>
+            <div class="tool-card"><div class="tool-icon">™️</div><h4>Trademark Filing</h4><p>Protect your brand identity</p></div>
+            <div class="tool-card"><div class="tool-icon">📝</div><h4>Contracts</h4><p>Draft & review legal contracts</p></div>
+            <div class="tool-card"><div class="tool-icon">✅</div><h4>Compliance</h4><p>Tax & regulatory compliance</p></div>
+        </div>
+        <!-- Requests Table -->
+        <div class="card">
+            <div class="card-header"><h3>📋 Your Legal Requests</h3></div>
+            <div class="table-wrapper"><table>
+                <thead><tr><th>Service Type</th><th>Description</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                    <tr th:each="ls : ${legalServices}">
+                        <td><span class="badge badge-purple" th:text="${ls.serviceType}">Type</span></td>
+                        <td th:text="${ls.description != null ? ls.description : '-'}">Desc</td>
+                        <td><span class="badge" th:classappend="${ls.status.name() == 'COMPLETED' ? 'badge-success' : ls.status.name() == 'IN_PROGRESS' ? 'badge-info' : ls.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-warning'}" th:text="${ls.status}">Status</span></td>
+                        <td th:text="${#temporals.format(ls.createdAt, 'dd MMM yyyy')}">Date</td>
+                    </tr>
+                    <tr th:if="${legalServices == null || legalServices.isEmpty()}"><td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px">No legal requests yet</td></tr>
+                </tbody>
+            </table></div>
+        </div>
+        <!-- Modal -->
+        <div class="modal-overlay" id="legalModal">
+            <div class="modal">
+                <h3>⚖️ New Legal Service Request</h3>
+                <form th:action="@{/founder/legal/request}" method="post">
+                    <div class="form-group"><label>Service Type *</label>
+                        <select name="serviceType" class="form-control" required>
+                            <option value="GST">GST Registration</option><option value="MSME">MSME Registration</option>
+                            <option value="INCORPORATION">Company Incorporation</option><option value="TRADEMARK">Trademark Filing</option>
+                            <option value="CONTRACT">Contract Review</option><option value="COMPLIANCE">Compliance</option>
+                        </select></div>
+                    <div class="form-group"><label>Description</label>
+                        <textarea name="description" class="form-control" placeholder="Describe your requirements..."></textarea></div>
+                    <div style="display:flex;gap:12px">
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('legalModal').classList.remove('active')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

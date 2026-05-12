@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Moderation - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Admin Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/admin/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Management</div><a th:href="@{/admin/users}" class="nav-link"><span class="icon">👥</span>Users</a>
+                <a th:href="@{/admin/vendors}" class="nav-link"><span class="icon">✅</span>Vendors</a><a th:href="@{/admin/content}" class="nav-link active"><span class="icon">📝</span>Content</a>
+                <a th:href="@{/admin/tickets}" class="nav-link"><span class="icon">🎫</span>Tickets</a><a th:href="@{/admin/resources}" class="nav-link"><span class="icon">📚</span>Resources</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📝 Content Moderation</h1><p class="subtitle">Moderate forum posts and community content</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="card"><div class="table-wrapper"><table>
+            <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Replies</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="post : ${posts}">
+                <td style="font-weight:600" th:text="${post.title}">Title</td><td th:text="${post.user.fullName}">Author</td>
+                <td><span class="badge badge-purple" th:text="${post.category}">Cat</span></td>
+                <td th:text="${post.replies.size()}">0</td>
+                <td th:text="${#temporals.format(post.createdAt,'dd MMM yyyy')}">Date</td>
+                <td><form th:action="@{'/admin/post/' + ${post.id} + '/delete'}" method="post" onsubmit="return confirm('Delete this post and all its replies?')">
+                    <button type="submit" class="btn btn-sm btn-danger">🗑️ Delete</button></form></td>
+            </tr><tr th:if="${posts.isEmpty()}"><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px">No forum posts</td></tr></tbody></table></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

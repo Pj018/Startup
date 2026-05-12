@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a>
+            <a th:href="@{/founder/profile}" class="nav-link active"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a>
+                <a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal Services</a>
+                <a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a>
+                <a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div>
+                <a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a>
+                <a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a>
+                <a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Hire Experts</a>
+                <a th:href="@{/founder/orders}" class="nav-link"><span class="icon">📦</span>My Orders</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>Startup Profile</h1><p class="subtitle">Manage your startup details</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="card">
+            <div class="card-header"><h3>👤 Profile Information</h3></div>
+            <form th:action="@{/founder/profile/update}" method="post">
+                <div class="form-row">
+                    <div class="form-group"><label>Startup Name *</label>
+                        <input type="text" name="startupName" class="form-control" th:value="${profile?.startupName}" required></div>
+                    <div class="form-group"><label>Industry *</label>
+                        <select name="industry" class="form-control">
+                            <option value="TECHNOLOGY" th:selected="${profile?.industry == 'TECHNOLOGY'}">Technology</option>
+                            <option value="HEALTHCARE" th:selected="${profile?.industry == 'HEALTHCARE'}">Healthcare</option>
+                            <option value="EDUCATION" th:selected="${profile?.industry == 'EDUCATION'}">Education</option>
+                            <option value="FOOD" th:selected="${profile?.industry == 'FOOD'}">Food</option>
+                            <option value="FINANCE" th:selected="${profile?.industry == 'FINANCE'}">Finance</option>
+                            <option value="ECOMMERCE" th:selected="${profile?.industry == 'ECOMMERCE'}">E-Commerce</option>
+                            <option value="OTHER" th:selected="${profile?.industry == 'OTHER'}">Other</option>
+                        </select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Stage *</label>
+                        <select name="stage" class="form-control">
+                            <option value="IDEA" th:selected="${profile?.stage == 'IDEA'}">Idea</option>
+                            <option value="MVP" th:selected="${profile?.stage == 'MVP'}">MVP</option>
+                            <option value="EARLY" th:selected="${profile?.stage == 'EARLY'}">Early Stage</option>
+                            <option value="GROWTH" th:selected="${profile?.stage == 'GROWTH'}">Growth</option>
+                            <option value="SCALE" th:selected="${profile?.stage == 'SCALE'}">Scale</option>
+                        </select></div>
+                    <div class="form-group"><label>Team Size</label>
+                        <input type="text" name="teamSize" class="form-control" th:value="${profile?.teamSize}" placeholder="e.g. 1-10"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Website</label>
+                        <input type="url" name="website" class="form-control" th:value="${profile?.website}" placeholder="https://..."></div>
+                    <div class="form-group"><label>Location</label>
+                        <input type="text" name="location" class="form-control" th:value="${profile?.location}" placeholder="City, State"></div>
+                </div>
+                <div class="form-group"><label>Funding Status</label>
+                    <select name="fundingStatus" class="form-control">
+                        <option value="">Select...</option>
+                        <option value="BOOTSTRAPPED" th:selected="${profile?.fundingStatus == 'BOOTSTRAPPED'}">Bootstrapped</option>
+                        <option value="PRE_SEED" th:selected="${profile?.fundingStatus == 'PRE_SEED'}">Pre-Seed</option>
+                        <option value="SEED" th:selected="${profile?.fundingStatus == 'SEED'}">Seed</option>
+                        <option value="SERIES_A" th:selected="${profile?.fundingStatus == 'SERIES_A'}">Series A</option>
+                        <option value="SERIES_B" th:selected="${profile?.fundingStatus == 'SERIES_B'}">Series B+</option>
+                    </select></div>
+                <div class="form-group"><label>Description</label>
+                    <textarea name="description" class="form-control" placeholder="Describe your startup..." th:text="${profile?.description}"></textarea></div>
+                <button type="submit" class="btn btn-primary">💾 Save Profile</button>
+            </form>
+        </div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

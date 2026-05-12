@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Vendor Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/vendor/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/vendor/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/vendor/services}" class="nav-link"><span class="icon">🛠️</span>Services</a><a th:href="@{/vendor/orders}" class="nav-link"><span class="icon">📦</span>Orders</a><a th:href="@{/vendor/reviews}" class="nav-link"><span class="icon">⭐</span>Reviews</a><a th:href="@{/vendor/analytics}" class="nav-link active"><span class="icon">📈</span>Analytics</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📈 Analytics</h1><p class="subtitle">Your business performance overview</p></div></div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple">🛠️</div><div class="stat-value" th:text="${totalServices != null ? totalServices : 0}">0</div><div class="stat-label">Total Services</div></div>
+            <div class="stat-card"><div class="stat-icon teal">📦</div><div class="stat-value" th:text="${totalOrders != null ? totalOrders : 0}">0</div><div class="stat-label">Total Orders</div></div>
+            <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-value" th:text="${completedOrders != null ? completedOrders : 0}">0</div><div class="stat-label">Completed Orders</div></div>
+            <div class="stat-card"><div class="stat-icon orange">⏳</div><div class="stat-value" th:text="${pendingOrders != null ? pendingOrders : 0}">0</div><div class="stat-label">Pending Orders</div></div>
+            <div class="stat-card"><div class="stat-icon pink">⭐</div><div class="stat-value" th:text="${#numbers.formatDecimal(avgRating,1,1)}">0.0</div><div class="stat-label">Average Rating</div></div>
+            <div class="stat-card"><div class="stat-icon blue">💬</div><div class="stat-value" th:text="${totalReviews != null ? totalReviews : 0}">0</div><div class="stat-label">Total Reviews</div></div>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><h3>📊 Order Completion Rate</h3></div>
+                <div style="text-align:center;padding:20px">
+                    <div style="font-size:3rem;font-weight:800;color:var(--success)" th:text="${totalOrders != null && totalOrders > 0 ? #numbers.formatDecimal((completedOrders * 100.0 / totalOrders),1,1) + '%' : '0%'}">0%</div>
+                    <p style="color:var(--text-muted);margin-top:8px">Orders completed successfully</p>
+                    <div class="progress-bar" style="margin-top:16px;height:12px"><div class="progress-fill" th:style="'width:' + ${totalOrders != null && totalOrders > 0 ? (completedOrders * 100 / totalOrders) : 0} + '%'"></div></div></div></div>
+            <div class="card">
+                <div class="card-header"><h3>⭐ Rating Overview</h3></div>
+                <div style="text-align:center;padding:20px">
+                    <div style="font-size:3rem;font-weight:800;color:var(--warning)" th:text="${#numbers.formatDecimal(avgRating,1,1)}">0.0</div>
+                    <div style="font-size:1.5rem;color:var(--warning);margin:8px 0">
+                        <span th:each="i : ${#numbers.sequence(1,5)}" th:text="${i <= avgRating ? '⭐' : '☆'}"></span></div>
+                    <p style="color:var(--text-muted)">Based on <span th:text="${totalReviews}">0</span> reviews</p></div></div>
+        </div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

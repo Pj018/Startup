@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Founder Dashboard - StartupHub</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav>
+            <div class="nav-section"><div class="nav-section-title">Main</div>
+                <a th:href="@{/founder/dashboard}" class="nav-link active"><span class="icon">📊</span>Dashboard</a>
+                <a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a>
+            </div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a>
+                <a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal Services</a>
+                <a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing & Finance</a>
+                <a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a>
+            </div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div>
+                <a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a>
+                <a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a>
+                <a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Hire Experts</a>
+                <a th:href="@{/founder/orders}" class="nav-link"><span class="icon">📦</span>My Orders</a>
+            </div>
+            <div class="logout-btn">
+                <a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+        <div th:replace="~{layout/fragments :: dashboard-navbar('Founder Dashboard')}"></div>
+
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple">💰</div>
+                <div class="stat-value">₹<span th:text="${totalRevenue != null ? totalRevenue : 0}">0</span></div>
+                <div class="stat-label">Total Revenue</div></div>
+            <div class="stat-card"><div class="stat-icon teal">📉</div>
+                <div class="stat-value">₹<span th:text="${totalExpenses != null ? totalExpenses : 0}">0</span></div>
+                <div class="stat-label">Total Expenses</div></div>
+            <div class="stat-card"><div class="stat-icon green">🎯</div>
+                <div class="stat-value"><span th:text="${completedMilestones != null ? completedMilestones : 0}">0</span>/<span th:text="${totalMilestones != null ? totalMilestones : 0}">0</span></div>
+                <div class="stat-label">Milestones Completed</div></div>
+            <div class="stat-card"><div class="stat-icon pink">⚖️</div>
+                <div class="stat-value" th:text="${legalServices != null ? legalServices.size() : 0}">0</div>
+                <div class="stat-label">Legal Requests</div></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header"><h3>⚡ Quick Actions</h3></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <a th:href="@{/founder/roadmap}" class="btn btn-primary">🗺️ View Roadmap</a>
+                <a th:href="@{/founder/billing}" class="btn btn-secondary">💰 Create Invoice</a>
+                <a th:href="@{/founder/legal}" class="btn btn-secondary">⚖️ Legal Request</a>
+                <a th:href="@{/founder/milestones}" class="btn btn-secondary">🎯 Add Milestone</a>
+                <a th:href="@{/founder/experts}" class="btn btn-secondary">👨‍💼 Hire Expert</a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><h3>📋 Recent Invoices</h3></div>
+                <div th:if="${invoices != null && !invoices.isEmpty()}">
+                    <div th:each="inv : ${invoices}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)">
+                        <div><div style="font-weight:600" th:text="${inv.clientName}">Client</div>
+                            <div style="font-size:0.8rem;color:var(--text-muted)" th:text="${inv.invoiceNumber}">INV</div></div>
+                        <div style="text-align:right"><div style="font-weight:700">₹<span th:text="${inv.totalAmount}">0</span></div>
+                            <span class="badge" th:classappend="${inv.status.name() == 'PAID' ? 'badge-success' : 'badge-warning'}" th:text="${inv.status}">Status</span></div>
+                    </div>
+                </div>
+                <p th:if="${invoices == null || invoices.isEmpty()}" style="color:var(--text-muted);text-align:center;padding:20px">No invoices yet</p>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3>🎯 Milestones</h3></div>
+                <div th:if="${milestones != null && !milestones.isEmpty()}">
+                    <div th:each="ms : ${milestones}" style="padding:12px 0;border-bottom:1px solid var(--border)">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                            <span style="font-weight:600" th:text="${ms.title}">Milestone</span>
+                            <span class="badge" th:classappend="${ms.status.name() == 'COMPLETED' ? 'badge-success' : ms.status.name() == 'IN_PROGRESS' ? 'badge-info' : 'badge-warning'}" th:text="${ms.status}">Status</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" th:style="'width:' + ${ms.progress} + '%'"></div></div>
+                    </div>
+                </div>
+                <p th:if="${milestones == null || milestones.isEmpty()}" style="color:var(--text-muted);text-align:center;padding:20px">No milestones yet</p>
+            </div>
+        </div>
+        <footer th:replace="~{layout/fragments :: footer}"></footer>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

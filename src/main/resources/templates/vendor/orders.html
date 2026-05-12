@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Vendor Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/vendor/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/vendor/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/vendor/services}" class="nav-link"><span class="icon">🛠️</span>Services</a><a th:href="@{/vendor/orders}" class="nav-link active"><span class="icon">📦</span>Orders</a><a th:href="@{/vendor/reviews}" class="nav-link"><span class="icon">⭐</span>Reviews</a><a th:href="@{/vendor/analytics}" class="nav-link"><span class="icon">📈</span>Analytics</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📦 Client Orders</h1><p class="subtitle">Manage orders from founders</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="card"><div class="table-wrapper"><table><thead><tr><th>Service</th><th>Client</th><th>Requirements</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="o : ${orders}">
+                <td th:text="${o.serviceListing.title}">Service</td><td th:text="${o.founder.fullName}">Client</td>
+                <td th:text="${o.requirements != null ? o.requirements : '-'}">Req</td>
+                <td><span class="badge" th:classappend="${o.status.name()=='COMPLETED'?'badge-success':o.status.name()=='IN_PROGRESS'?'badge-info':o.status.name()=='CANCELLED'?'badge-danger':'badge-warning'}" th:text="${o.status}">S</span></td>
+                <td th:text="${#temporals.format(o.createdAt,'dd MMM yyyy')}">Date</td>
+                <td>
+                    <form th:if="${o.status.name() != 'COMPLETED' && o.status.name() != 'CANCELLED'}" 
+                          th:action="@{'/vendor/order/' + ${o.id} + '/status'}" method="post" style="display:flex;gap:4px">
+                        <select name="status" class="form-control" style="width:auto;padding:4px 24px 4px 8px;font-size:0.75rem">
+                            <option value="PENDING" th:selected="${o.status.name() == 'PENDING'}">Pending</option>
+                            <option value="ACCEPTED" th:selected="${o.status.name() == 'ACCEPTED'}">Accept</option>
+                            <option value="IN_PROGRESS" th:selected="${o.status.name() == 'IN_PROGRESS'}">In Progress</option>
+                            <option value="COMPLETED" th:selected="${o.status.name() == 'COMPLETED'}">Complete</option>
+                            <option value="CANCELLED" th:selected="${o.status.name() == 'CANCELLED'}">Cancel</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-secondary">Set</button>
+                    </form>
+                    <span th:if="${o.status.name() == 'COMPLETED' || o.status.name() == 'CANCELLED'}" 
+                          style="font-size:0.75rem; color:var(--text-muted)">Finalized</span>
+                </td>
+            </tr><tr th:if="${orders == null || orders.isEmpty()}"><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px">No orders yet</td></tr></tbody></table></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

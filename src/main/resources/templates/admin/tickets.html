@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support Tickets - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Admin Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/admin/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Management</div><a th:href="@{/admin/users}" class="nav-link"><span class="icon">👥</span>Users</a>
+                <a th:href="@{/admin/vendors}" class="nav-link"><span class="icon">✅</span>Vendors</a><a th:href="@{/admin/content}" class="nav-link"><span class="icon">📝</span>Content</a>
+                <a th:href="@{/admin/tickets}" class="nav-link active"><span class="icon">🎫</span>Tickets</a><a th:href="@{/admin/resources}" class="nav-link"><span class="icon">📚</span>Resources</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>🎫 Support Tickets</h1><p class="subtitle">Manage user support requests</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div th:each="t : ${tickets}" class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+                <div><h3 th:text="${t.subject}">Subject</h3>
+                    <div style="font-size:0.85rem;color:var(--text-muted);margin-top:4px">👤 <span th:text="${t.user.fullName}">User</span> · <span th:text="${t.user.email}">Email</span> · <span th:text="${#temporals.format(t.createdAt,'dd MMM yyyy HH:mm')}">Date</span></div></div>
+                <div style="display:flex;gap:8px">
+                    <span class="badge" th:classappend="${t.priority.name()=='URGENT'?'badge-danger':t.priority.name()=='HIGH'?'badge-warning':'badge-info'}" th:text="${t.priority}">P</span>
+                    <span class="badge" th:classappend="${t.status.name()=='RESOLVED'?'badge-success':t.status.name()=='CLOSED'?'badge-purple':t.status.name()=='IN_PROGRESS'?'badge-info':'badge-warning'}" th:text="${t.status}">S</span></div></div>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:16px" th:text="${t.description}">Description</p>
+            <div th:if="${t.adminResponse}" style="background:rgba(0,184,148,0.1);padding:12px 16px;border-radius:var(--radius-sm);border-left:3px solid var(--success);margin-bottom:16px">
+                <div style="font-weight:600;font-size:0.85rem;margin-bottom:4px">Admin Response:</div>
+                <div style="font-size:0.85rem" th:text="${t.adminResponse}">Response</div></div>
+            <form th:action="@{'/admin/ticket/' + ${t.id} + '/respond'}" method="post">
+                <div class="form-group"><label>Response</label><textarea name="response" class="form-control" placeholder="Write your response..." required th:text="${t.adminResponse}"></textarea></div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <select name="status" class="form-control" style="width:auto">
+                        <option value="OPEN" th:selected="${t.status.name()=='OPEN'}">Open</option><option value="IN_PROGRESS" th:selected="${t.status.name()=='IN_PROGRESS'}">In Progress</option>
+                        <option value="RESOLVED" th:selected="${t.status.name()=='RESOLVED'}">Resolved</option><option value="CLOSED" th:selected="${t.status.name()=='CLOSED'}">Closed</option></select>
+                    <button type="submit" class="btn btn-primary btn-sm">💬 Respond</button></div></form>
+        </div>
+        <div th:if="${tickets == null || tickets.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>🎫 No Tickets</h3><p style="color:var(--text-muted);margin-top:8px">No support tickets at the moment</p></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

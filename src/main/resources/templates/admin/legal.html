@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Requests - StartupHub Admin</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Admin Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/admin/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Management</div>
+                <a th:href="@{/admin/users}" class="nav-link"><span class="icon">👥</span>Users</a>
+                <a th:href="@{/admin/vendors}" class="nav-link"><span class="icon">✅</span>Vendor Verification</a>
+                <a th:href="@{/admin/legal}" class="nav-link active"><span class="icon">⚖️</span>Legal Requests</a>
+                <a th:href="@{/admin/content}" class="nav-link"><span class="icon">📝</span>Content Moderation</a>
+                <a th:href="@{/admin/tickets}" class="nav-link"><span class="icon">🎫</span>Support Tickets</a>
+                <a th:href="@{/admin/resources}" class="nav-link"><span class="icon">📚</span>Resources</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div th:replace="~{layout/fragments :: dashboard-navbar('Legal Service Requests')}"></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        
+        <div class="card">
+            <div class="card-header"><h3>⚖️ Pending & Active Requests</h3></div>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Founder</th>
+                            <th>Service Type</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="req : ${requests}">
+                            <td>
+                                <div style="font-weight:600" th:text="${req.user.fullName}">Founder Name</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted)" th:text="${req.user.email}">Email</div>
+                            </td>
+                            <td><span class="badge badge-purple" th:text="${req.serviceType}">GST</span></td>
+                            <td th:text="${req.description}">Details</td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${req.status.name() == 'COMPLETED' ? 'badge-success' : req.status.name() == 'IN_PROGRESS' ? 'badge-info' : req.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-warning'}"
+                                      th:text="${req.status}">PENDING</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" onclick="openUpdateModal(this)"
+                                        th:attr="data-id=${req.id},data-status=${req.status},data-notes=${req.notes}">Update</button>
+                            </td>
+                        </tr>
+                        <tr th:if="${requests.isEmpty()}">
+                            <td colspan="5" style="text-align:center; padding:40px; color:var(--text-muted)">No legal requests found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Update Modal -->
+<div id="updateModal" class="modal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.7); backdrop-filter:blur(5px);">
+    <div class="modal-content" style="background:var(--card-bg); margin:10% auto; padding:30px; border-radius:16px; width:400px; border:1px solid rgba(255,255,255,0.1);">
+        <h3 style="margin-bottom:20px">Update Request Status</h3>
+        <form id="updateForm" method="post">
+            <div class="form-group">
+                <label>Status:</label>
+                <select name="status" id="modalStatus" class="form-control" style="width:100%; margin-top:8px">
+                    <option value="PENDING">PENDING</option>
+                    <option value="IN_PROGRESS">IN PROGRESS</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                    <option value="REJECTED">REJECTED</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-top:15px">
+                <label>Admin Notes:</label>
+                <textarea name="notes" id="modalNotes" class="form-control" rows="3" style="width:100%; margin-top:8px" placeholder="Add any updates or instructions..."></textarea>
+            </div>
+            <div style="margin-top:20px; display:flex; gap:10px">
+                <button type="submit" class="btn btn-primary" style="flex:1">Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}
+    
+    function openUpdateModal(btn) {
+        const id = btn.getAttribute('data-id');
+        const status = btn.getAttribute('data-status');
+        const notes = btn.getAttribute('data-notes');
+        
+        document.getElementById('updateForm').action = '/admin/legal/' + id + '/update';
+        document.getElementById('modalStatus').value = status;
+        document.getElementById('modalNotes').value = notes || '';
+        document.getElementById('updateModal').style.display = 'block';
+    }
+    
+    function closeModal() {
+        document.getElementById('updateModal').style.display = 'none';
+    }
+</script>
+</body>
+</html>

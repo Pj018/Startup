@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Admin Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/admin/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Management</div>
+                <a th:href="@{/admin/users}" class="nav-link active"><span class="icon">👥</span>Users</a>
+                <a th:href="@{/admin/vendors}" class="nav-link"><span class="icon">✅</span>Vendors</a>
+                <a th:href="@{/admin/content}" class="nav-link"><span class="icon">📝</span>Content</a>
+                <a th:href="@{/admin/tickets}" class="nav-link"><span class="icon">🎫</span>Tickets</a>
+                <a th:href="@{/admin/resources}" class="nav-link"><span class="icon">📚</span>Resources</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>👥 User Management</h1><p class="subtitle">Manage all platform users</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+            <a th:href="@{/admin/users}" class="btn" th:classappend="${selectedRole==null?'btn-primary':'btn-secondary'}">All</a>
+            <a th:href="@{/admin/users(role='FOUNDER')}" class="btn" th:classappend="${selectedRole=='FOUNDER'?'btn-primary':'btn-secondary'}">🏢 Founders</a>
+            <a th:href="@{/admin/users(role='LEARNER')}" class="btn" th:classappend="${selectedRole=='LEARNER'?'btn-primary':'btn-secondary'}">📚 Learners</a>
+            <a th:href="@{/admin/users(role='VENDOR')}" class="btn" th:classappend="${selectedRole=='VENDOR'?'btn-primary':'btn-secondary'}">🛠️ Vendors</a>
+            <a th:href="@{/admin/users(role='ADMIN')}" class="btn" th:classappend="${selectedRole=='ADMIN'?'btn-primary':'btn-secondary'}">⚙️ Admins</a>
+        </div>
+        <div class="card"><div class="table-wrapper"><table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="u : ${users}">
+                <td th:text="${u.id}">1</td><td style="font-weight:600" th:text="${u.fullName}">Name</td><td th:text="${u.email}">Email</td>
+                <td th:text="${u.phone != null ? u.phone : '-'}">Phone</td>
+                <td><span class="badge" th:classappend="${u.role.name()=='FOUNDER'?'badge-purple':u.role.name()=='LEARNER'?'badge-info':u.role.name()=='VENDOR'?'badge-success':'badge-pink'}" th:text="${u.role}">Role</span></td>
+                <td><span class="badge" th:classappend="${u.enabled ? 'badge-success' : 'badge-danger'}" th:text="${u.enabled ? 'Active' : 'Disabled'}">S</span></td>
+                <td th:text="${#temporals.format(u.createdAt,'dd MMM yyyy')}">Date</td>
+                <td><form th:action="@{'/admin/user/' + ${u.id} + '/toggle'}" method="post">
+                    <button type="submit" class="btn btn-sm" th:classappend="${u.enabled ? 'btn-danger' : 'btn-success'}" th:text="${u.enabled ? 'Disable' : 'Enable'}">Toggle</button></form></td>
+            </tr></tbody></table></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

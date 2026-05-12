@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a><a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal</a><a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a><a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div><a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a><a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a><a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Experts</a><a th:href="@{/founder/orders}" class="nav-link active"><span class="icon">📦</span>My Orders</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📦 My Hired Services</h1><p class="subtitle">Track the progress of your projects with expert partners</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div th:if="${error}" class="alert alert-danger">❌ <span th:text="${error}"></span></div>
+        
+        <div class="card">
+            <div class="card-header"><h3>Active & Past Projects</h3></div>
+            <div th:if="${orders != null && !orders.isEmpty()}" class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Expert/Vendor</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td>
+                                <div style="font-weight:600" th:text="${order.serviceListing.title}">Service</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted)" th:text="${#strings.abbreviate(order.requirements, 50)}">Reqs</div>
+                            </td>
+                            <td>
+                                <div th:text="${order.vendor.fullName}">Vendor</div>
+                                <div style="font-size:0.75rem; color:var(--text-muted)" th:text="${order.serviceListing.vendorProfile.businessName}">Business</div>
+                            </td>
+                            <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}">Date</td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${order.status.name() == 'COMPLETED' ? 'badge-success' : order.status.name() == 'PAID' ? 'badge-success' : order.status.name() == 'IN_PROGRESS' ? 'badge-info' : order.status.name() == 'PENDING' ? 'badge-warning' : order.status.name() == 'ACCEPTED' ? 'badge-purple' : 'badge-danger'}"
+                                      th:text="${order.status}">Status</span>
+                                
+                                <!-- Pay Button for Accepted Orders -->
+                                <div th:if="${order.status.name() == 'ACCEPTED'}" style="margin-top:8px">
+                                    <button class="btn btn-sm btn-primary" style="font-size:0.7rem; padding:4px 8px"
+                                            th:onclick="'initiateRazorpay(' + ${order.id} + ')'">💳 Pay Now</button>
+                                </div>
+                                
+                                <!-- Review Button for Completed Orders -->
+                                <div th:if="${order.status.name() == 'COMPLETED'}" style="margin-top:8px">
+                                    <div th:if="${reviewedOrderIds.contains(order.id)}" class="badge badge-success" style="font-size:0.7rem; padding:4px 8px; opacity:0.8">⭐ Rated</div>
+                                    <button th:unless="${reviewedOrderIds.contains(order.id)}" class="btn btn-sm btn-secondary" style="font-size:0.7rem; padding:4px 8px"
+                                            th:attr="data-vendorid=${order.serviceListing.vendorProfile.id},data-vendorname=${order.serviceListing.vendorProfile.businessName},data-orderid=${order.id}"
+                                            onclick="handleReviewClick(this)">⭐ Rate Expert</button>
+                                </div>
+                                
+                                <!-- Download Invoice Button for Paid/Completed Orders -->
+                                <div th:if="${order.status.name() == 'PAID' || order.status.name() == 'IN_PROGRESS' || order.status.name() == 'COMPLETED'}" style="margin-top:8px">
+                                    <a th:href="@{'/founder/order/' + ${order.id} + '/invoice'}" target="_blank" class="btn btn-sm btn-outline" style="font-size:0.7rem; padding:4px 8px; display:inline-block; text-decoration:none; color:var(--text); border:1px solid rgba(255,255,255,0.2)">📄 View Invoice</a>
+                                </div>
+                            </td>
+                            <td style="font-weight:700" th:text="'$' + ${order.serviceListing.price}">$0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div th:if="${orders == null || orders.isEmpty()}" style="text-align:center;padding:40px">
+                <h3>No Orders Yet</h3>
+                <p style="color:var(--text-muted);margin-top:10px">You haven't hired any experts yet. Visit the experts section to get started!</p>
+                <a th:href="@{/founder/experts}" class="btn btn-primary" style="margin-top:20px">Browse Experts</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" class="modal">
+    <div class="modal-content" style="max-width:500px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <h3 id="reviewModalTitle">Rate Expert</h3>
+            <span class="close" onclick="closeReviewModal()">&#215;</span>
+        </div>
+        <form th:action="@{/founder/review/submit}" method="post">
+            <input type="hidden" name="vendorProfileId" id="reviewVendorId">
+            <input type="hidden" name="orderId" id="reviewOrderId">
+            <div class="form-group">
+                <label>Rating (1-5):</label>
+                <select name="rating" class="form-control" required>
+                    <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
+                    <option value="4">⭐⭐⭐⭐ (Good)</option>
+                    <option value="3">⭐⭐⭐ (Average)</option>
+                    <option value="2">⭐⭐ (Poor)</option>
+                    <option value="1">⭐ (Very Poor)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-top:15px">
+                <label>Your Feedback:</label>
+                <textarea name="comment" class="form-control" rows="4" placeholder="Share your experience working with this expert..." required></textarea>
+            </div>
+            <div style="margin-top:20px; display:flex; gap:10px">
+                <button type="submit" class="btn btn-primary" style="flex:1">Submit Review</button>
+                <button type="button" class="btn btn-secondary" onclick="closeReviewModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); }
+    .modal-content { background: var(--card-bg); margin: 10% auto; padding: 30px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); position: relative; }
+    .close { color: var(--text-muted); float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+    .close:hover { color: white; }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}
+    
+    function initiateRazorpay(orderId) {
+        fetch('/founder/order/' + orderId + '/pay/initiate', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if(data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                var options = {
+                    "key": data.keyId,
+                    "amount": data.amount,
+                    "currency": data.currency,
+                    "name": "StartupHub",
+                    "description": "Service Payment",
+                    "order_id": data.paymentOrderId,
+                    "handler": function (response){
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = '/founder/order/pay/success';
+                        
+                        const fields = {
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_signature: response.razorpay_signature,
+                            localOrderId: orderId
+                        };
+                        
+                        for (const key in fields) {
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = key;
+                            input.value = fields[key];
+                            form.appendChild(input);
+                        }
+                        
+                        document.body.appendChild(form);
+                        form.submit();
+                    },
+                    "theme": { "color": "#7c3aed" }
+                };
+                var rzp1 = new Razorpay(options);
+                rzp1.open();
+            });
+    }
+
+    function handleReviewClick(btn) {
+        const vendorId = btn.getAttribute('data-vendorid');
+        const vendorName = btn.getAttribute('data-vendorname');
+        const orderId = btn.getAttribute('data-orderid');
+        openReviewModal(vendorId, vendorName, orderId);
+    }
+    
+    function openReviewModal(vendorId, vendorName, orderId) {
+        document.getElementById('reviewVendorId').value = vendorId;
+        document.getElementById('reviewOrderId').value = orderId;
+        document.getElementById('reviewModalTitle').innerText = 'Rate: ' + vendorName;
+        document.getElementById('reviewModal').style.display = 'block';
+    }
+    
+    function closeReviewModal() {
+        document.getElementById('reviewModal').style.display = 'none';
+    }
+    
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('reviewModal')) {
+            closeReviewModal();
+        }
+    }
+</script>
+</body>
+</html>

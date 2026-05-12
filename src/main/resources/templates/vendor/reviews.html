@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Vendor Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/vendor/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/vendor/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/vendor/services}" class="nav-link"><span class="icon">🛠️</span>Services</a><a th:href="@{/vendor/orders}" class="nav-link"><span class="icon">📦</span>Orders</a><a th:href="@{/vendor/reviews}" class="nav-link active"><span class="icon">⭐</span>Reviews</a><a th:href="@{/vendor/analytics}" class="nav-link"><span class="icon">📈</span>Analytics</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>⭐ Reviews & Ratings</h1><p class="subtitle">Feedback from your clients</p></div>
+            <div th:if="${profile != null}" style="text-align:center">
+                <div style="font-size:2.5rem;font-weight:800;color:var(--warning)" th:text="${profile.averageRating}">0</div>
+                <div style="font-size:0.85rem;color:var(--text-muted)" th:text="${profile.totalReviews + ' reviews'}">0 reviews</div></div></div>
+        <div class="grid-2">
+            <div th:each="rev : ${reviews}" class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <div style="font-weight:600" th:text="${rev.reviewer.fullName}">Reviewer</div>
+                    <div style="color:var(--warning)"><span th:each="i : ${#numbers.sequence(1,rev.rating)}">⭐</span></div></div>
+                <p style="color:var(--text-muted);font-size:0.9rem" th:text="${rev.comment}">Comment</p>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-top:8px" th:text="${#temporals.format(rev.createdAt,'dd MMM yyyy')}">Date</div>
+            </div>
+        </div>
+        <div th:if="${reviews == null || reviews.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>⭐ No Reviews Yet</h3><p style="color:var(--text-muted);margin-top:8px">Reviews will appear here once clients rate your services</p></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

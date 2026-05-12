@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Vendor Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/vendor/dashboard}" class="nav-link active"><span class="icon">📊</span>Dashboard</a>
+            <a th:href="@{/vendor/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/vendor/services}" class="nav-link"><span class="icon">🛠️</span>Services</a>
+                <a th:href="@{/vendor/orders}" class="nav-link"><span class="icon">📦</span>Orders</a>
+                <a th:href="@{/vendor/reviews}" class="nav-link"><span class="icon">⭐</span>Reviews</a>
+                <a th:href="@{/vendor/analytics}" class="nav-link"><span class="icon">📈</span>Analytics</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div th:replace="~{layout/fragments :: dashboard-navbar('Vendor Dashboard')}"></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <!-- Verification Status -->
+        <div th:if="${profile != null && profile.verificationStatus.name() == 'PENDING'}" class="alert alert-info">⏳ Your profile is pending admin verification. You'll be visible to founders once approved.</div>
+        <div th:if="${profile != null && profile.verificationStatus.name() == 'REJECTED'}" class="alert alert-error">❌ Your profile verification was rejected. Please update your profile and try again.</div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon purple">🛠️</div><div class="stat-value" th:text="${profile != null ? (services != null ? services.size() : 0) : 0}">0</div><div class="stat-label">Active Services</div></div>
+            <div class="stat-card"><div class="stat-icon orange">⏳</div><div class="stat-value" th:text="${pendingOrders != null ? pendingOrders : 0}">0</div><div class="stat-label">Pending Orders</div></div>
+            <div class="stat-card"><div class="stat-icon teal">🔄</div><div class="stat-value" th:text="${activeOrders != null ? activeOrders : 0}">0</div><div class="stat-label">Active Orders</div></div>
+            <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-value" th:text="${completedOrders != null ? completedOrders : 0}">0</div><div class="stat-label">Completed</div></div>
+        </div>
+        <div class="card"><div class="card-header"><h3>⚡ Quick Actions</h3></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <a th:href="@{/vendor/services}" class="btn btn-primary">🛠️ Manage Services</a>
+                <a th:href="@{/vendor/orders}" class="btn btn-secondary">📦 View Orders</a>
+                <a th:href="@{/vendor/profile}" class="btn btn-secondary">👤 Edit Profile</a>
+                <a th:href="@{/vendor/analytics}" class="btn btn-secondary">📈 Analytics</a></div></div>
+        <!-- Recent Orders -->
+        <div class="card"><div class="card-header"><h3>📦 Recent Orders</h3></div>
+            <div class="table-wrapper"><table><thead><tr><th>Service</th><th>Client</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody><tr th:each="order : ${orders}">
+                <td th:text="${order.serviceListing.title}">Service</td>
+                <td th:text="${order.founder.fullName}">Client</td>
+                <td><span class="badge" th:classappend="${order.status.name()=='COMPLETED'?'badge-success':order.status.name()=='IN_PROGRESS'?'badge-info':order.status.name()=='CANCELLED'?'badge-danger':'badge-warning'}" th:text="${order.status}">S</span></td>
+                <td th:text="${#temporals.format(order.createdAt,'dd MMM yyyy')}">Date</td></tr>
+            <tr th:if="${orders == null || orders.isEmpty()}"><td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px">No orders yet</td></tr></tbody></table></div></div>
+        <footer th:replace="~{layout/fragments :: footer}"></footer>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

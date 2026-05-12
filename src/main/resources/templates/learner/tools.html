@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Tools - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Learner Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/learner/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Learn</div>
+                <a th:href="@{/learner/learning}" class="nav-link"><span class="icon">📚</span>Learning Center</a>
+                <a th:href="@{/learner/bookmarks}" class="nav-link"><span class="icon">🔖</span>Bookmarks</a>
+                <a th:href="@{/learner/community}" class="nav-link"><span class="icon">💬</span>Community</a>
+                <a th:href="@{/learner/tools}" class="nav-link active"><span class="icon">🧰</span>Startup Tools</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>🧰 Startup Tools</h1><p class="subtitle">Tools to plan and validate your startup idea</p></div></div>
+        <div class="grid-3">
+            <div class="tool-card"><div class="tool-icon">📋</div><h4>Business Model Canvas</h4><p>Map out your business model on a single page</p>
+                <div style="margin-top:16px"><a th:href="@{/learner/tools/bmc}" class="btn btn-sm btn-primary">Open Tool</a></div></div>
+            <div class="tool-card"><div class="tool-icon">🎯</div><h4>Lean Canvas</h4><p>Quickly validate your startup idea</p>
+                <div style="margin-top:16px"><a href="#" class="btn btn-sm btn-primary" onclick="alert('Lean Canvas tool coming soon!')">Open Tool</a></div></div>
+            <div class="tool-card"><div class="tool-icon">📊</div><h4>SWOT Analysis</h4><p>Analyze strengths, weaknesses, opportunities & threats</p>
+                <div style="margin-top:16px"><a th:href="@{/learner/tools/swot}" class="btn btn-sm btn-primary">Open Tool</a></div></div>
+            <div class="tool-card"><div class="tool-icon">🎤</div><h4>Pitch Deck Builder</h4><p>Create a compelling investor pitch deck</p>
+                <div style="margin-top:16px"><a href="#" class="btn btn-sm btn-primary" onclick="alert('Pitch Deck Builder coming soon!')">Open Tool</a></div></div>
+            <div class="tool-card"><div class="tool-icon">💰</div><h4>Startup Cost Calculator</h4><p>Estimate your startup costs and runway</p>
+                <div style="margin-top:16px"><a th:href="@{/learner/tools/costs}" class="btn btn-sm btn-primary">Open Tool</a></div></div>
+            <div class="tool-card"><div class="tool-icon">📈</div><h4>Revenue Projector</h4><p>Project your revenue growth scenarios</p>
+                <div style="margin-top:16px"><a href="#" class="btn btn-sm btn-primary" onclick="alert('Revenue Projector coming soon!')">Open Tool</a></div></div>
+        </div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

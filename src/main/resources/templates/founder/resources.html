@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div><a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a><a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal</a><a th:href="@{/founder/billing}" class="nav-link"><span class="icon">💰</span>Billing</a><a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div><a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a><a th:href="@{/founder/resources}" class="nav-link active"><span class="icon">📍</span>Resources</a><a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Experts</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📍 Local Resources</h1><p class="subtitle">Find offices, vendors, mentors & investors</p></div></div>
+        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+            <a th:href="@{/founder/resources}" class="btn" th:classappend="${selectedType == null ? 'btn-primary' : 'btn-secondary'}">All</a>
+            <a th:href="@{/founder/resources(type='OFFICE_SPACE')}" class="btn" th:classappend="${selectedType == 'OFFICE_SPACE' ? 'btn-primary' : 'btn-secondary'}">🏢 Offices</a>
+            <a th:href="@{/founder/resources(type='VENDOR')}" class="btn" th:classappend="${selectedType == 'VENDOR' ? 'btn-primary' : 'btn-secondary'}">🛠️ Vendors</a>
+            <a th:href="@{/founder/resources(type='MENTOR')}" class="btn" th:classappend="${selectedType == 'MENTOR' ? 'btn-primary' : 'btn-secondary'}">🧑‍🏫 Mentors</a>
+            <a th:href="@{/founder/resources(type='INVESTOR')}" class="btn" th:classappend="${selectedType == 'INVESTOR' ? 'btn-primary' : 'btn-secondary'}">💰 Investors</a>
+            <a th:href="@{/founder/resources(type='AGENCY')}" class="btn" th:classappend="${selectedType == 'AGENCY' ? 'btn-primary' : 'btn-secondary'}">🏬 Agencies</a>
+        </div>
+        <div class="grid-3">
+            <div th:each="res : ${resources}" class="vendor-card">
+                <span class="badge badge-purple" th:text="${res.type}" style="margin-bottom:12px">Type</span>
+                <h4 th:text="${res.name}">Name</h4>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin:8px 0" th:text="${res.description}">Desc</p>
+                <div th:if="${res.location}" style="font-size:0.8rem;color:var(--text-muted)">📍 <span th:text="${res.location}">Location</span></div>
+                <div th:if="${res.contactInfo}" style="font-size:0.8rem;color:var(--text-muted)">📞 <span th:text="${res.contactInfo}">Contact</span></div>
+                <div th:if="${res.email}" style="font-size:0.8rem;color:var(--text-muted)">📧 <span th:text="${res.email}">Email</span></div>
+            </div>
+        </div>
+        <div th:if="${resources == null || resources.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>📍 No Resources Found</h3><p style="color:var(--text-muted);margin-top:8px">Resources will be added by the admin soon</p></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

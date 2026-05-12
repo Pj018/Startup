@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Center - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Learner Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/learner/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Learn</div>
+                <a th:href="@{/learner/learning}" class="nav-link active"><span class="icon">📚</span>Learning Center</a>
+                <a th:href="@{/learner/bookmarks}" class="nav-link"><span class="icon">🔖</span>Bookmarks</a>
+                <a th:href="@{/learner/community}" class="nav-link"><span class="icon">💬</span>Community</a>
+                <a th:href="@{/learner/tools}" class="nav-link"><span class="icon">🧰</span>Startup Tools</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📚 Learning Center</h1><p class="subtitle">Browse resources by category</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap">
+            <a th:href="@{/learner/learning}" class="btn" th:classappend="${selectedCategory==null?'btn-primary':'btn-secondary'}">All</a>
+            <a th:href="@{/learner/learning(category='STARTUP_BASICS')}" class="btn" th:classappend="${selectedCategory=='STARTUP_BASICS'?'btn-primary':'btn-secondary'}">🚀 Basics</a>
+            <a th:href="@{/learner/learning(category='FINANCE')}" class="btn" th:classappend="${selectedCategory=='FINANCE'?'btn-primary':'btn-secondary'}">💰 Finance</a>
+            <a th:href="@{/learner/learning(category='MARKETING')}" class="btn" th:classappend="${selectedCategory=='MARKETING'?'btn-primary':'btn-secondary'}">📢 Marketing</a>
+            <a th:href="@{/learner/learning(category='LEGAL')}" class="btn" th:classappend="${selectedCategory=='LEGAL'?'btn-primary':'btn-secondary'}">⚖️ Legal</a>
+            <a th:href="@{/learner/learning(category='BUSINESS_PLANNING')}" class="btn" th:classappend="${selectedCategory=='BUSINESS_PLANNING'?'btn-primary':'btn-secondary'}">📋 Planning</a>
+        </div>
+        <div class="grid-3">
+            <div th:each="res : ${resources}" class="tool-card" style="text-align:left">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+                    <span th:switch="${res.contentType}" style="font-size:2rem"><span th:case="'VIDEO'">🎬</span><span th:case="'ARTICLE'">📄</span><span th:case="'TEMPLATE'">📋</span><span th:case="*">📚</span></span>
+                    <span class="badge badge-purple" th:text="${res.category}">Cat</span>
+                </div>
+                <h4 th:text="${res.title}" style="margin-bottom:8px">Title</h4>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px" th:text="${res.description}">Desc</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <a th:if="${res.url}" th:href="${res.url}" target="_blank" class="btn btn-sm btn-primary">Open</a>
+                    <form th:action="@{'/learner/bookmark/add/' + ${res.id}}" method="post"><button type="submit" class="btn btn-sm btn-secondary">🔖 Bookmark</button></form>
+                </div>
+            </div>
+        </div>
+        <div th:if="${resources == null || resources.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>📚 No Resources Yet</h3><p style="color:var(--text-muted);margin-top:8px">Learning resources will be added by the admin</p></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

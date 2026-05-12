@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Founder Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div>
+            <a th:href="@{/founder/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a>
+            <a th:href="@{/founder/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/founder/roadmap}" class="nav-link"><span class="icon">🗺️</span>Roadmap</a>
+                <a th:href="@{/founder/legal}" class="nav-link"><span class="icon">⚖️</span>Legal</a>
+                <a th:href="@{/founder/billing}" class="nav-link active"><span class="icon">💰</span>Billing</a>
+                <a th:href="@{/founder/milestones}" class="nav-link"><span class="icon">🎯</span>Milestones</a></div>
+            <div class="nav-section"><div class="nav-section-title">Connect</div>
+                <a th:href="@{/founder/network}" class="nav-link"><span class="icon">🤝</span>Network</a>
+                <a th:href="@{/founder/resources}" class="nav-link"><span class="icon">📍</span>Resources</a>
+                <a th:href="@{/founder/experts}" class="nav-link"><span class="icon">👨‍💼</span>Hire Experts</a>
+                <a th:href="@{/founder/orders}" class="nav-link"><span class="icon">📦</span>My Orders</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>💰 Billing & Finance</h1><p class="subtitle">Invoices, expenses & financial tracking</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon green">💵</div><div class="stat-value">₹<span th:text="${totalRevenue}">0</span></div><div class="stat-label">Total Revenue (Paid)</div></div>
+            <div class="stat-card"><div class="stat-icon orange">📊</div><div class="stat-value">₹<span th:text="${totalExpenses}">0</span></div><div class="stat-label">Total Expenses</div></div>
+            <div class="stat-card"><div class="stat-icon pink">⏳</div><div class="stat-value">₹<span th:text="${unpaidAmount}">0</span></div><div class="stat-label">Unpaid Invoices</div></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="document.getElementById('invoiceModal').classList.add('active')">➕ New Invoice</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('expenseModal').classList.add('active')">📉 Add Expense</button>
+        </div>
+        <!-- Invoices -->
+        <div class="card"><div class="card-header"><h3>📋 Invoices</h3></div>
+            <div class="table-wrapper"><table><thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Tax</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="inv : ${invoices}">
+                <td th:text="${inv.invoiceNumber}">INV</td><td th:text="${inv.clientName}">Client</td>
+                <td>₹<span th:text="${inv.amount}">0</span></td><td>₹<span th:text="${inv.taxAmount}">0</span></td>
+                <td style="font-weight:700">₹<span th:text="${inv.totalAmount}">0</span></td>
+                <td><span class="badge" th:classappend="${inv.status.name()=='PAID'?'badge-success':inv.status.name()=='OVERDUE'?'badge-danger':'badge-warning'}" th:text="${inv.status}">S</span></td>
+                <td><form th:action="@{'/founder/invoice/' + ${inv.id} + '/status'}" method="post" style="display:flex;gap:4px">
+                    <select name="status" class="form-control" style="width:auto;padding:4px 24px 4px 8px;font-size:0.75rem">
+                        <option value="UNPAID">Unpaid</option><option value="PAID">Paid</option><option value="OVERDUE">Overdue</option><option value="CANCELLED">Cancel</option></select>
+                    <button type="submit" class="btn btn-sm btn-secondary">Set</button></form></td>
+            </tr><tr th:if="${invoices.isEmpty()}"><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px">No invoices yet</td></tr></tbody></table></div></div>
+        <!-- Expenses -->
+        <div class="card"><div class="card-header"><h3>📉 Expenses</h3></div>
+            <div class="table-wrapper"><table><thead><tr><th>Category</th><th>Amount</th><th>Description</th><th>Date</th></tr></thead>
+            <tbody><tr th:each="exp : ${expenses}"><td><span class="badge badge-info" th:text="${exp.category}">Cat</span></td>
+                <td style="font-weight:700">₹<span th:text="${exp.amount}">0</span></td><td th:text="${exp.description}">Desc</td>
+                <td th:text="${#temporals.format(exp.expenseDate, 'dd MMM yyyy')}">Date</td></tr>
+            <tr th:if="${expenses.isEmpty()}"><td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px">No expenses yet</td></tr></tbody></table></div></div>
+        <!-- Invoice Modal -->
+        <div class="modal-overlay" id="invoiceModal"><div class="modal"><h3>📋 Create Invoice</h3>
+            <form th:action="@{/founder/invoice/create}" method="post">
+                <div class="form-row"><div class="form-group"><label>Invoice Number *</label><input type="text" name="invoiceNumber" class="form-control" required placeholder="INV-001"></div>
+                    <div class="form-group"><label>Client Name *</label><input type="text" name="clientName" class="form-control" required></div></div>
+                <div class="form-row"><div class="form-group"><label>Amount *</label><input type="number" name="amount" class="form-control" step="0.01" required></div>
+                    <div class="form-group"><label>Tax Amount</label><input type="number" name="taxAmount" class="form-control" step="0.01" value="0"></div></div>
+                <div class="form-row"><div class="form-group"><label>Client Email</label><input type="email" name="clientEmail" class="form-control"></div>
+                    <div class="form-group"><label>Due Date</label><input type="date" name="dueDate" class="form-control"></div></div>
+                <div class="form-group"><label>Items</label><textarea name="items" class="form-control" placeholder="Item details..."></textarea></div>
+                <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary">Create</button>
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('invoiceModal').classList.remove('active')">Cancel</button></div>
+            </form></div></div>
+        <!-- Expense Modal -->
+        <div class="modal-overlay" id="expenseModal"><div class="modal"><h3>📉 Add Expense</h3>
+            <form th:action="@{/founder/expense/create}" method="post">
+                <div class="form-row"><div class="form-group"><label>Category *</label>
+                    <select name="category" class="form-control" required><option value="SALARY">Salary</option><option value="RENT">Rent</option><option value="MARKETING">Marketing</option><option value="SOFTWARE">Software</option><option value="TRAVEL">Travel</option><option value="OTHER">Other</option></select></div>
+                    <div class="form-group"><label>Amount *</label><input type="number" name="amount" class="form-control" step="0.01" required></div></div>
+                <div class="form-group"><label>Date *</label><input type="date" name="expenseDate" class="form-control" required></div>
+                <div class="form-group"><label>Description</label><textarea name="description" class="form-control"></textarea></div>
+                <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary">Add</button>
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('expenseModal').classList.remove('active')">Cancel</button></div>
+            </form></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

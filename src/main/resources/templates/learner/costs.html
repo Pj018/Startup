@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cost Calculator - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Learner Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/learner/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Learn</div><a th:href="@{/learner/learning}" class="nav-link"><span class="icon">📚</span>Learning Center</a><a th:href="@{/learner/bookmarks}" class="nav-link"><span class="icon">📌</span>Bookmarks</a><a th:href="@{/learner/community}" class="nav-link"><span class="icon">💬</span>Community</a><a th:href="@{/learner/tools}" class="nav-link active"><span class="icon">💼</span>Startup Tools</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>💰 Startup Cost Calculator</h1><p class="subtitle">Estimate your initial investment and 6-month runway</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div th:if="${error}" class="alert alert-error">❌ <span th:text="${error}"></span></div>
+        
+        <form th:action="@{/learner/tools/costs/save}" method="post">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><h3>🏢 Initial Fixed Costs</h3></div>
+                    <div class="form-group"><label>Legal & Registration (₹)</label><input type="number" name="registrationLegal" class="form-control" th:value="${costs.registrationLegal}" oninput="calculate()"></div>
+                    <div class="form-group"><label>Branding & Marketing Setup (₹)</label><input type="number" name="brandingMarketing" class="form-control" th:value="${costs.brandingMarketing}" oninput="calculate()"></div>
+                    <div class="form-group"><label>Equipment & Software (₹)</label><input type="number" name="equipmentSoftware" class="form-control" th:value="${costs.equipmentSoftware}" oninput="calculate()"></div>
+                    <div class="form-group"><label>Office Setup / Deposit (₹)</label><input type="number" name="officeSetup" class="form-control" th:value="${costs.officeSetup}" oninput="calculate()"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>🔄 Monthly Operating Costs</h3></div>
+                    <div class="form-group"><label>Monthly Rent / Utilities (₹)</label><input type="number" name="monthlyRent" class="form-control" th:value="${costs.monthlyRent}" oninput="calculate()"></div>
+                    <div class="form-group"><label>Monthly Salaries (₹)</label><input type="number" name="monthlySalaries" class="form-control" th:value="${costs.monthlySalaries}" oninput="calculate()"></div>
+                    <div class="form-group"><label>Monthly Marketing Ads (₹)</label><input type="number" name="monthlyMarketing" class="form-control" th:value="${costs.monthlyMarketing}" oninput="calculate()"></div>
+                    <div class="form-group"><label>Miscellaneous (₹)</label><input type="number" name="monthlyMisc" class="form-control" th:value="${costs.monthlyMisc}" oninput="calculate()"></div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top:20px; background:linear-gradient(135deg, var(--purple), var(--pink)); color:white">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:20px">
+                    <div>
+                        <h2 style="margin:0">Total 6-Month Estimate</h2>
+                        <p style="opacity:0.8; margin:5px 0 0 0">Fixed Costs + (Monthly * 6)</p>
+                    </div>
+                    <div style="font-size:3rem; font-weight:800">₹<span id="totalDisplay" th:text="${costs.totalEstimated}">0</span></div>
+                </div>
+            </div>
+            
+            <div style="margin-top:30px; text-align:right"><button type="submit" class="btn btn-primary">💾 Save Calculations</button></div>
+        </form>
+    </main>
+</div>
+
+<script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}
+    
+    function calculate() {
+        const inputs = document.querySelectorAll('input[type="number"]');
+        let fixed = 0;
+        let monthly = 0;
+        
+        fixed += parseFloat(document.getElementsByName('registrationLegal')[0].value) || 0;
+        fixed += parseFloat(document.getElementsByName('brandingMarketing')[0].value) || 0;
+        fixed += parseFloat(document.getElementsByName('equipmentSoftware')[0].value) || 0;
+        fixed += parseFloat(document.getElementsByName('officeSetup')[0].value) || 0;
+        
+        monthly += parseFloat(document.getElementsByName('monthlyRent')[0].value) || 0;
+        monthly += parseFloat(document.getElementsByName('monthlySalaries')[0].value) || 0;
+        monthly += parseFloat(document.getElementsByName('monthlyMarketing')[0].value) || 0;
+        monthly += parseFloat(document.getElementsByName('monthlyMisc')[0].value) || 0;
+        
+        const total = fixed + (monthly * 6);
+        document.getElementById('totalDisplay').textContent = total.toLocaleString();
+    }
+    
+    window.onload = calculate;
+</script>
+</body>
+</html>

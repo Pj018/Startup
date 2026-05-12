@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWOT Analysis - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Learner Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/learner/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Learn</div><a th:href="@{/learner/learning}" class="nav-link"><span class="icon">📚</span>Learning Center</a><a th:href="@{/learner/bookmarks}" class="nav-link"><span class="icon">📌</span>Bookmarks</a><a th:href="@{/learner/community}" class="nav-link"><span class="icon">💬</span>Community</a><a th:href="@{/learner/tools}" class="nav-link active"><span class="icon">💼</span>Startup Tools</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>⚔️ SWOT Analysis</h1><p class="subtitle">Identify internal and external factors affecting your startup idea</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div th:if="${error}" class="alert alert-error">❌ <span th:text="${error}"></span></div>
+        
+        <form th:action="@{/learner/tools/swot/save}" method="post">
+            <div class="swot-grid">
+                <!-- Strengths -->
+                <div class="swot-card strength">
+                    <div class="swot-header"><span>💪 Strengths</span><small>Internal, Positive</small></div>
+                    <textarea name="strengths" class="swot-input" th:text="${swot.strengths}" placeholder="What are you good at? What unique resources do you have?"></textarea>
+                </div>
+                <!-- Weaknesses -->
+                <div class="swot-card weakness">
+                    <div class="swot-header"><span>🛑 Weaknesses</span><small>Internal, Negative</small></div>
+                    <textarea name="weaknesses" class="swot-input" th:text="${swot.weaknesses}" placeholder="What could you improve? Where do you lack resources?"></textarea>
+                </div>
+                <!-- Opportunities -->
+                <div class="swot-card opportunity">
+                    <div class="swot-header"><span>🌟 Opportunities</span><small>External, Positive</small></div>
+                    <textarea name="opportunities" class="swot-input" th:text="${swot.opportunities}" placeholder="What market trends can you exploit? How can you grow?"></textarea>
+                </div>
+                <!-- Threats -->
+                <div class="swot-card threat">
+                    <div class="swot-header"><span>⚠️ Threats</span><small>External, Negative</small></div>
+                    <textarea name="threats" class="swot-input" th:text="${swot.threats}" placeholder="What external obstacles do you face? What is your competition doing?"></textarea>
+                </div>
+            </div>
+            <div style="margin-top:30px; text-align:right">
+                <button type="submit" class="btn btn-primary" style="padding:12px 30px">💾 Save Analysis</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<style>
+    .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    .swot-card { background: var(--card-bg); border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; display: flex; flex-direction: column; height: 300px; }
+    .swot-header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .swot-header span { font-weight: 700; font-size: 1.1rem; }
+    .swot-header small { opacity: 0.6; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+    .swot-input { flex: 1; width: 100%; padding: 20px; background: transparent; border: none; color: var(--text); resize: none; font-family: inherit; line-height: 1.6; }
+    .swot-input:focus { outline: none; background: rgba(255,255,255,0.02); }
+    
+    .strength { border-top: 4px solid #10b981; }
+    .weakness { border-top: 4px solid #f59e0b; }
+    .opportunity { border-top: 4px solid #3b82f6; }
+    .threat { border-top: 4px solid #ef4444; }
+    
+    @media (max-width: 768px) { .swot-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

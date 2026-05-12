@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StartupHub - The Ultimate Startup Ecosystem</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        :root {
+            --nav-height: 80px;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 5% 80px 5%;
+            background: linear-gradient(rgba(10, 10, 20, 0.8), rgba(10, 10, 20, 0.9)), url('/images/hero_bg.png');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(to right, #fff, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section {
+            padding: 100px 5%;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+        }
+
+        .pillar-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .pillar-card .icon {
+            font-size: 3rem;
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .feature-split {
+            display: flex;
+            align-items: center;
+            gap: 80px;
+            margin-bottom: 120px;
+        }
+
+        .feature-split:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .feature-image {
+            flex: 1;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+
+        .feature-image img {
+            width: 100%;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .feature-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-text h3 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-light);
+        }
+
+        .feature-text p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), rgba(0, 206, 201, 0.1));
+            border-radius: var(--radius);
+            padding: 80px 40px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Scale Your Startup <br> From Idea to Exit</h1>
+            <p>The comprehensive ecosystem platform connecting founders, learners, and experts to build the next generation of industry-leading companies.</p>
+            <div style="display:flex; gap:20px; justify-content:center;">
+                <a th:href="@{/auth/register}" class="btn btn-primary btn-lg">Join the Ecosystem</a>
+                <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="features" class="section">
+        <div class="section-header">
+            <h2>The Four Pillars of StartupHub</h2>
+            <p style="color:var(--text-muted)">A tailor-made experience for every member of the ecosystem</p>
+        </div>
+        <div class="pillar-grid">
+            <div class="pillar-card">
+                <span class="icon">🚀</span>
+                <h3>Founders</h3>
+                <p>Auto-roadmaps, legal incorporation, billing tools, and milestone tracking to manage your startup efficiently.</p>
+            </div>
+            <div class="pillar-card">
+                <span class="icon">📚</span>
+                <h3>Learners</h3>
+                <p>Curated learning resources, community forums, and startup tools to prepare you for your entrepreneurial journey.</p>
+            </div>
+            <div class="pillar-card">
+                <span class="icon">🛠️</span>
+                <h3>Vendors</h3>
+                <p>Showcase your expert services to verified founders. Manage orders, reviews, and scale your professional practice.</p>
+            </div>
+            <div class="pillar-card">
+                <span class="icon">⚙️</span>
+                <h3>Admins</h3>
+                <p>Platform management, user verification, and content moderation to ensure a safe and productive environment.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="feature-split">
+            <div class="feature-text">
+                <h3>Smart Roadmap Generation</h3>
+                <p>Our intelligent system analyzes your startup's industry and stage to generate a personalized business roadmap. Never miss a critical step, from registration to series-A funding.</p>
+                <ul style="color:var(--text-muted); line-height:2;">
+                    <li>✓ Custom milestones based on industry</li>
+                    <li>✓ Progress tracking & KPI monitoring</li>
+                    <li>✓ Integrated legal assistance</li>
+                </ul>
+            </div>
+            <div class="feature-image">
+                <img src="/images/roadmap.png" alt="Roadmap Visualization">
+            </div>
+        </div>
+
+        <div class="feature-split">
+            <div class="feature-text">
+                <h3>Powering Connections</h3>
+                <p>Networking is the lifeblood of any startup. Join a peer network of thousands of founders, mentors, and investors. Share ideas, find partners, and grow together.</p>
+                <ul style="color:var(--text-muted); line-height:2;">
+                    <li>✓ Discussion forums & collaboration</li>
+                    <li>✓ Local resource directory</li>
+                    <li>✓ Verified expert marketplace</li>
+                </ul>
+            </div>
+            <div class="feature-image">
+                <img src="/images/network.png" alt="Network Visualization">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: rgba(255,255,255,0.02)">
+        <div class="cta-box">
+            <h2 style="font-size:3rem; margin-bottom:20px;">Ready to Start Your Journey?</h2>
+            <p style="color:var(--text-muted); margin-bottom:40px; font-size:1.2rem;">Join the fastest growing startup ecosystem today.</p>
+            <a th:href="@{/auth/register}" class="btn btn-primary btn-lg" style="padding: 20px 60px;">Create Free Account</a>
+        </div>
+    </section>
+
+    <footer th:replace="~{layout/fragments :: footer}"></footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

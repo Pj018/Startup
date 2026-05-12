@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Vendor Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/vendor/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a><a th:href="@{/vendor/profile}" class="nav-link"><span class="icon">👤</span>Profile</a></div>
+            <div class="nav-section"><div class="nav-section-title">Business</div>
+                <a th:href="@{/vendor/services}" class="nav-link active"><span class="icon">🛠️</span>Services</a><a th:href="@{/vendor/orders}" class="nav-link"><span class="icon">📦</span>Orders</a>
+                <a th:href="@{/vendor/reviews}" class="nav-link"><span class="icon">⭐</span>Reviews</a><a th:href="@{/vendor/analytics}" class="nav-link"><span class="icon">📈</span>Analytics</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>🛠️ My Services</h1><p class="subtitle">Manage your service listings</p></div>
+            <button class="btn btn-primary" onclick="document.getElementById('svcModal').classList.add('active')">➕ Add Service</button></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div class="grid-2">
+            <div th:each="svc : ${services}" class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <h3 th:text="${svc.title}">Title</h3>
+                    <span class="badge" th:classappend="${svc.active ? 'badge-success' : 'badge-danger'}" th:text="${svc.active ? 'Active' : 'Inactive'}">S</span></div>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:12px" th:text="${svc.description}">Desc</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                    <div><span style="font-size:1.3rem;font-weight:700;color:var(--secondary)">₹<span th:text="${svc.price}">0</span></span>
+                        <span th:if="${svc.deliveryTime}" style="font-size:0.8rem;color:var(--text-muted);margin-left:8px">⏱️ <span th:text="${svc.deliveryTime}">Time</span></span></div>
+                    <form th:action="@{'/vendor/service/' + ${svc.id} + '/toggle'}" method="post">
+                        <button type="submit" class="btn btn-sm" th:classappend="${svc.active ? 'btn-danger' : 'btn-success'}" th:text="${svc.active ? 'Deactivate' : 'Activate'}">Toggle</button></form></div>
+            </div>
+        </div>
+        <div th:if="${services == null || services.isEmpty()}" class="card" style="text-align:center;padding:60px"><h3>🛠️ No Services Listed</h3><p style="color:var(--text-muted);margin-top:8px">Create your first service listing</p></div>
+        <div class="modal-overlay" id="svcModal"><div class="modal"><h3>🛠️ Add Service</h3>
+            <form th:action="@{/vendor/service/create}" method="post">
+                <div class="form-group"><label>Service Title *</label><input type="text" name="title" class="form-control" required></div>
+                <div class="form-row"><div class="form-group"><label>Price (₹) *</label><input type="number" name="price" class="form-control" step="0.01" required></div>
+                    <div class="form-group"><label>Delivery Time</label><input type="text" name="deliveryTime" class="form-control" placeholder="e.g. 3-5 days"></div></div>
+                <div class="form-group"><label>Category</label><select name="category" class="form-control"><option value="LEGAL">Legal</option><option value="ACCOUNTING">Accounting</option><option value="DEVELOPMENT">Development</option><option value="MARKETING">Marketing</option><option value="CONSULTING">Consulting</option><option value="DESIGN">Design</option></select></div>
+                <div class="form-group"><label>Description</label><textarea name="description" class="form-control"></textarea></div>
+                <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary">Create</button><button type="button" class="btn btn-secondary" onclick="document.getElementById('svcModal').classList.remove('active')">Cancel</button></div></form></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>

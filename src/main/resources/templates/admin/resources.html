@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources Management - StartupHub</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button><div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><div class="logo">S</div><div><h2>StartupHub</h2><small>Admin Panel</small></div></div>
+        <nav><div class="nav-section"><div class="nav-section-title">Main</div><a th:href="@{/admin/dashboard}" class="nav-link"><span class="icon">📊</span>Dashboard</a></div>
+            <div class="nav-section"><div class="nav-section-title">Management</div><a th:href="@{/admin/users}" class="nav-link"><span class="icon">👥</span>Users</a>
+                <a th:href="@{/admin/vendors}" class="nav-link"><span class="icon">✅</span>Vendors</a><a th:href="@{/admin/content}" class="nav-link"><span class="icon">📝</span>Content</a>
+                <a th:href="@{/admin/tickets}" class="nav-link"><span class="icon">🎫</span>Tickets</a><a th:href="@{/admin/resources}" class="nav-link active"><span class="icon">📚</span>Resources</a></div>
+            <div class="logout-btn"><a th:href="@{/auth/logout}" class="nav-link"><span class="icon">🚪</span>Logout</a></div></nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar"><div><h1>📚 Resource Management</h1><p class="subtitle">Manage learning resources and local resources</p></div></div>
+        <div th:if="${success}" class="alert alert-success">✅ <span th:text="${success}"></span></div>
+        <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="document.getElementById('lrModal').classList.add('active')">➕ Add Learning Resource</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('locModal').classList.add('active')">📍 Add Local Resource</button></div>
+        <!-- Learning Resources -->
+        <div class="card"><div class="card-header"><h3>📚 Learning Resources (<span th:text="${learningResources.size()}">0</span>)</h3></div>
+            <div class="table-wrapper"><table><thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Featured</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="lr : ${learningResources}">
+                <td style="font-weight:600" th:text="${lr.title}">Title</td>
+                <td><span class="badge badge-purple" th:text="${lr.category}">Cat</span></td>
+                <td><span class="badge badge-info" th:text="${lr.contentType}">Type</span></td>
+                <td th:text="${lr.featured ? '⭐ Yes' : 'No'}">No</td>
+                <td><form th:action="@{'/admin/resource/' + ${lr.id} + '/delete'}" method="post" onsubmit="return confirm('Delete this resource?')">
+                    <input type="hidden" name="resourceType" value="learning"><button type="submit" class="btn btn-sm btn-danger">Delete</button></form></td>
+            </tr><tr th:if="${learningResources.isEmpty()}"><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No learning resources</td></tr></tbody></table></div></div>
+        <!-- Local Resources -->
+        <div class="card"><div class="card-header"><h3>📍 Local Resources (<span th:text="${localResources.size()}">0</span>)</h3></div>
+            <div class="table-wrapper"><table><thead><tr><th>Name</th><th>Type</th><th>Location</th><th>Contact</th><th>Action</th></tr></thead>
+            <tbody><tr th:each="res : ${localResources}">
+                <td style="font-weight:600" th:text="${res.name}">Name</td>
+                <td><span class="badge badge-info" th:text="${res.type}">Type</span></td>
+                <td th:text="${res.location != null ? res.location : '-'}">Loc</td>
+                <td th:text="${res.contactInfo != null ? res.contactInfo : '-'}">Contact</td>
+                <td><form th:action="@{'/admin/resource/' + ${res.id} + '/delete'}" method="post" onsubmit="return confirm('Delete this resource?')">
+                    <input type="hidden" name="resourceType" value="local"><button type="submit" class="btn btn-sm btn-danger">Delete</button></form></td>
+            </tr><tr th:if="${localResources.isEmpty()}"><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No local resources</td></tr></tbody></table></div></div>
+        <!-- Learning Resource Modal -->
+        <div class="modal-overlay" id="lrModal"><div class="modal"><h3>📚 Add Learning Resource</h3>
+            <form th:action="@{/admin/learning-resource/create}" method="post">
+                <div class="form-group"><label>Title *</label><input type="text" name="title" class="form-control" required></div>
+                <div class="form-row"><div class="form-group"><label>Category *</label>
+                    <select name="category" class="form-control"><option value="STARTUP_BASICS">Startup Basics</option><option value="FINANCE">Finance</option><option value="MARKETING">Marketing</option><option value="LEGAL">Legal</option><option value="BUSINESS_PLANNING">Business Planning</option></select></div>
+                    <div class="form-group"><label>Content Type *</label>
+                        <select name="contentType" class="form-control"><option value="ARTICLE">Article</option><option value="VIDEO">Video</option><option value="TEMPLATE">Template</option><option value="GUIDE">Guide</option></select></div></div>
+                <div class="form-group"><label>URL</label><input type="url" name="url" class="form-control" placeholder="https://..."></div>
+                <div class="form-group"><label>Description</label><textarea name="description" class="form-control"></textarea></div>
+                <div class="form-group"><label><input type="checkbox" name="featured" value="true"> Featured Resource</label></div>
+                <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary">Add</button><button type="button" class="btn btn-secondary" onclick="document.getElementById('lrModal').classList.remove('active')">Cancel</button></div></form></div></div>
+        <!-- Local Resource Modal -->
+        <div class="modal-overlay" id="locModal"><div class="modal"><h3>📍 Add Local Resource</h3>
+            <form th:action="@{/admin/local-resource/create}" method="post">
+                <div class="form-group"><label>Name *</label><input type="text" name="name" class="form-control" required></div>
+                <div class="form-group"><label>Type *</label>
+                    <select name="type" class="form-control"><option value="OFFICE_SPACE">Office Space</option><option value="VENDOR">Vendor</option><option value="MENTOR">Mentor</option><option value="INVESTOR">Investor</option><option value="AGENCY">Agency</option></select></div>
+                <div class="form-row"><div class="form-group"><label>Location</label><input type="text" name="location" class="form-control"></div>
+                    <div class="form-group"><label>Contact</label><input type="text" name="contactInfo" class="form-control"></div></div>
+                <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control"></div>
+                <div class="form-group"><label>Description</label><textarea name="description" class="form-control"></textarea></div>
+                <div style="display:flex;gap:12px"><button type="submit" class="btn btn-primary">Add</button><button type="button" class="btn btn-secondary" onclick="document.getElementById('locModal').classList.remove('active')">Cancel</button></div></form></div></div>
+    </main>
+</div>
+<script>function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.querySelector('.sidebar-overlay').classList.toggle('active');}</script>
+</body>
+</html>
